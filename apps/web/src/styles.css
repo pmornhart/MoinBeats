@@ -104,3 +104,12 @@ label.button.primary { background: linear-gradient(90deg, var(--accent), var(--a
 .player-view h1 { font-size: clamp(28px, 6vw, 56px); margin: 6px 0; }
 .player-view .artist { font-size: clamp(18px, 3vw, 28px); margin: 0 0 8px; }
 .big-start { font-size: 24px; padding: 18px 32px; }
+
+/* B3: Anbieter einrichten, YouTube im Player */
+form.setup { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+label.inline { flex-direction: row; align-items: center; gap: 10px; }
+.full { flex-basis: 100%; margin: 0; }
+.small-btn { align-self: flex-start; padding: 4px 10px; font-size: 13px; }
+.player-view { grid-template-rows: auto auto; align-content: center; gap: 16px; }
+.yt-box { width: min(560px, 90vw); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; justify-self: center; }
+.yt-box.hidden-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

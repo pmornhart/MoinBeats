@@ -100,10 +100,10 @@ await step('Warteschlange sortieren', async () => {
   await shot(page, '02-wuensche');
 });
 
-await step('Wunsch per Suche hinzufügen, Spotify-Link wird erklärt', async () => {
+await step('Spotify-Link wird erklärt', async () => {
   await page.fill('#add-text', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC');
   await page.click('form.card.row button');
-  await page.getByText('Spotify ist noch nicht verbunden.').waitFor();
+  await page.getByText('Spotify kommt in einem späteren Baustein.').waitFor();
 });
 
 await step('Regeln speichern', async () => {
@@ -113,6 +113,44 @@ await step('Regeln speichern', async () => {
   await page.getByText('Gespeichert.').waitFor();
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#rule-maxPerUser')?.value === '5');
+});
+
+await step('YouTube einschalten, Schlüssel bleibt geheim', async () => {
+  await page.click('.sidebar >> text=Musik-Anbieter');
+  await page.check('#enable-youtube');
+  await page.fill('#youtube-apiKey', 'test-schluessel-123');
+  await page.locator('[data-provider=youtube] button.primary').click();
+  await page.locator('[data-provider=youtube]').getByText('Gespeichert.').waitFor();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#youtube-apiKey')?.placeholder.includes('gespeichert'));
+  if ((await page.content()).includes('test-schluessel-123')) throw new Error('Schlüssel steht in der Seite');
+  await page.locator('[data-provider=youtube]').getByText('Schlüssel entfernen').click();
+  await page.locator('[data-provider=youtube]').getByText('Entfernt.').waitFor();
+  if (!(await page.isChecked('#enable-youtube'))) throw new Error('YouTube nicht mehr an');
+});
+
+await step('Ausprobieren findet eigene Datei', async () => {
+  await page.selectOption('#default-search', 'local');
+  await page.fill('#provider-test', 'Erster');
+  await page.getByRole('button', { name: 'Ausprobieren' }).click();
+  await page.getByText('Gefunden: Erster Song').waitFor();
+});
+
+let ytAdded = false;
+await step('YouTube-Link als Wunsch (echtes Netz, oEmbed)', async () => {
+  await page.click('.sidebar >> text=Song-Wünsche');
+  await page.fill('#add-text', 'https://youtu.be/dQw4w9WgXcQ');
+  await page.click('form.card.row button');
+  const result = await Promise.race([
+    page.getByText('Hinzugefügt.').waitFor().then(() => 'ok'),
+    page.locator('p.error').waitFor().then(() => 'fehler'),
+  ]);
+  if (result === 'ok') {
+    await page.getByText('Never Gonna Give You Up').first().waitFor();
+    ytAdded = true;
+  } else {
+    console.log(`   ⚠️ YouTube nicht erreichbar: ${await page.locator('p.error').textContent()}`);
+  }
 });
 
 let playerUrl = '';
@@ -129,6 +167,12 @@ await step('Player spielt beide Songs nacheinander ab', async () => {
   await player.click('text=Player starten');
   await player.getByText('Zweiter Song').first().waitFor();
   await page.getByText('● Player verbunden').waitFor({ timeout: 15000 });
+  if (ytAdded) {
+    await player.locator('h1', { hasText: 'Never Gonna Give You Up' }).waitFor({ timeout: 15000 });
+    await player.locator('.yt-box iframe').waitFor({ timeout: 15000 });
+    await shot(player, '03-player-youtube');
+    await page.click('text=Überspringen');
+  }
   await player.getByText('Keine Wünsche in der Warteschlange').waitFor({ timeout: 15000 });
   await shot(player, '02-player-fenster');
   await player.close();
@@ -136,7 +180,7 @@ await step('Player spielt beide Songs nacheinander ab', async () => {
 
 await step('Verlauf zeigt beide als gespielt', async () => {
   await page.click('.sidebar >> text=Song-Wünsche');
-  await page.waitForFunction(() => document.querySelectorAll('li.played').length === 2);
+  await page.waitForFunction((n) => document.querySelectorAll('li.played').length === n, ytAdded ? 3 : 2);
 });
 
 await step('Unterseite neu laden bleibt auf der Seite', async () => {

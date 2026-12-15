@@ -4,12 +4,15 @@ import fastifyStatic from '@fastify/static';
 import multipart from '@fastify/multipart';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PROVIDERS } from '@moinbeats/core';
 import type { Db } from './db.ts';
 import { LibraryService } from './library.ts';
 import { PlayerHub } from './player.ts';
 import { QueueService } from './queue.ts';
 import { musicRoutes } from './routes/music.ts';
+import { providerRoutes } from './routes/providers.ts';
+import { ProviderRegistry, localAdapter } from './providers/registry.ts';
+import { youtubeAdapter } from './providers/youtube.ts';
+import type { FetchFn } from './providers/types.ts';
 import {
   LoginLimiter,
   MIN_PASSWORD_LENGTH,
@@ -32,6 +35,8 @@ export interface AppOptions {
   readonly webDir?: string;
   /** Ordner für hochgeladene Musik. */
   readonly musicDir: string;
+  /** Für Tests: eigener fetch für Anfragen an Musik-Anbieter. */
+  readonly fetchFn?: FetchFn;
   /** Cookie nur über HTTPS senden. */
   readonly secureCookies?: boolean;
 }
@@ -63,6 +68,7 @@ export interface MoinBeatsApp {
   readonly queue: QueueService;
   readonly library: LibraryService;
   readonly player: PlayerHub;
+  readonly providers: ProviderRegistry;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -72,6 +78,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const queue = new QueueService(db);
   const library = new LibraryService(db, options.musicDir);
   const player = new PlayerHub(db);
+  const providers = new ProviderRegistry(db, [localAdapter(library), youtubeAdapter(options.fetchFn)]);
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_UPLOAD_FILES } });
   // Nur für reply.sendFile (Musikdateien); ausgeliefert wird über eigene Routen mit Schlüssel-Prüfung.
@@ -158,8 +165,8 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     return { ok: true };
   });
 
-  app.get('/api/providers', async () => ({ providers: PROVIDERS }));
-  await musicRoutes(app, { queue, library, player });
+  await providerRoutes(app, providers);
+  await musicRoutes(app, { queue, library, player, providers });
 
   if (options.webDir && existsSync(join(options.webDir, 'index.html'))) {
     const indexHtml = readFileSync(join(options.webDir, 'index.html'), 'utf8');
@@ -170,5 +177,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player };
+  return { app, queue, library, player, providers };
 }

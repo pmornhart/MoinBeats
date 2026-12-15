@@ -3,8 +3,9 @@ import { createWriteStream } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { DEFAULT_RULES, parseMusicLink, providerInfo, type QueueRules, type Track } from '@moinbeats/core';
-import { entryToTrack, type LibraryService } from '../library.ts';
+import { DEFAULT_RULES, isProviderId, type QueueRules } from '@moinbeats/core';
+import type { LibraryService } from '../library.ts';
+import type { ProviderRegistry } from '../providers/registry.ts';
 import { clampVolume, type PlayerCommand, type PlayerHub } from '../player.ts';
 import type { QueueService } from '../queue.ts';
 
@@ -12,6 +13,7 @@ export interface MusicDeps {
   readonly queue: QueueService;
   readonly library: LibraryService;
   readonly player: PlayerHub;
+  readonly providers: ProviderRegistry;
 }
 
 const HTTP_OK = 200;
@@ -63,16 +65,8 @@ export function parseCommand(type: unknown, value: unknown): PlayerCommand | und
   return make?.(value);
 }
 
-/** Text aus dem Dashboard (Link oder Suchbegriff) in einen Song verwandeln. */
-export function resolveText(text: string, library: LibraryService): { track?: Track; error?: string } {
-  const link = parseMusicLink(text);
-  if (link) return { error: `${providerInfo(link.provider).name} ist noch nicht verbunden.` };
-  const hit = library.list(text)[0];
-  return hit ? { track: entryToTrack(hit) } : { error: `Nichts gefunden für „${text}“.` };
-}
-
 export async function musicRoutes(app: FastifyInstance, deps: MusicDeps): Promise<void> {
-  const { queue, library, player } = deps;
+  const { queue, library, player, providers } = deps;
   const snapshot = () => ({ items: queue.list() });
 
   // --- Warteschlange (Dashboard) ---
@@ -80,10 +74,11 @@ export async function musicRoutes(app: FastifyInstance, deps: MusicDeps): Promis
 
   app.post<{ Body: { text?: unknown; provider?: unknown; trackId?: unknown } }>('/api/queue/add', async (request, reply) => {
     const body = request.body ?? {};
-    const fromLibrary = body.provider === 'local' && typeof body.trackId === 'string' ? library.get(body.trackId) : undefined;
-    const text = typeof body.text === 'string' ? body.text.trim() : '';
-    const resolved = fromLibrary ? { track: entryToTrack(fromLibrary) } : resolveText(text, library);
-    if (!resolved.track) return fail(reply, HTTP_BAD_REQUEST, resolved.error ?? 'Bitte Link oder Suchbegriff eingeben.');
+    const byId = typeof body.provider === 'string' && isProviderId(body.provider) && typeof body.trackId === 'string';
+    const resolved = byId
+      ? await providers.resolveId(body.provider as never, String(body.trackId))
+      : await providers.resolveText(typeof body.text === 'string' ? body.text : '');
+    if (!resolved.track) return fail(reply, HTTP_BAD_REQUEST, resolved.error);
     const result = queue.add(resolved.track, { name: 'Streamer', source: 'web' }, true);
     return result.ok ? { item: result.item } : fail(reply, HTTP_BAD_REQUEST, result.error);
   });

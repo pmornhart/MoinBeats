@@ -28,12 +28,12 @@ const THIRD_POSITION = 3;
 const DEFAULT_MINUTES = 10;
 const ONE_SECOND_MS = 1000;
 /*
- * Fehlermeldung für nicht verbundene Anbieter.
- * Matches: "Spotify ist noch nicht verbunden."
+ * Fehlermeldung für noch nicht eingebaute Anbieter.
+ * Matches: "Spotify kommt in einem späteren Baustein."
  * Rejects: "Nichts gefunden"
- * https://regex101.com/?regex=Spotify+ist+noch+nicht+verbunden
+ * https://regex101.com/?regex=Spotify+kommt+in+einem+sp%C3%A4teren+Baustein
  */
-const NOT_CONNECTED = /Spotify ist noch nicht verbunden/;
+const NOT_CONNECTED = /Spotify kommt in einem späteren Baustein/;
 
 const track = (trackId: string): Track => ({ provider: 'local', trackId, title: `Lied ${trackId}`, artist: 'Band', durationMs: 0 });
 const anna = { name: 'Anna', source: 'twitch' } as const;

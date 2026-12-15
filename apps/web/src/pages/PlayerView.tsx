@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { trackLabel } from '@moinbeats/core';
+import { trackLabel, type QueueItem } from '@moinbeats/core';
 import { api, quiet } from '../api.ts';
 import { useLive, type PlayerCommand } from '../live.ts';
+import { YT_ENDED, YT_PAUSED, loadYouTubeApi, type YtPlayer } from '../engines/youtube.ts';
 
 const REPORT_MS = 5000;
 const PERCENT = 100;
 const SKIP_UNPLAYABLE_MS = 3000;
 const MS_PER_SECOND = 1000;
+const DEFAULT_VOLUME = 70;
+
+/** Gemeinsame Steuerung für alle Abspielarten (Audio-Datei, YouTube …). */
+interface Engine {
+  play(): void;
+  pause(): void;
+  setVolume(volume: number): void;
+  paused(): boolean;
+  positionMs(): number;
+}
+
+const PLAYABLE = new Set(['local', 'youtube']);
 
 /**
  * Das Player-Fenster: läuft im Browser oder als OBS-Browserquelle (/play?key=…).
@@ -14,57 +27,91 @@ const MS_PER_SECOND = 1000;
  */
 export function PlayerView({ playerKey }: { readonly playerKey: string }): ReactElement {
   const audio = useRef<HTMLAudioElement>(null);
+  const ytBox = useRef<HTMLDivElement>(null);
+  const yt = useRef<YtPlayer | null>(null);
+  const engine = useRef<Engine | null>(null);
+  const volume = useRef(DEFAULT_VOLUME);
   const [started, setStarted] = useState(false);
   const [error, setError] = useState('');
   const q = `key=${encodeURIComponent(playerKey)}`;
 
   const onCommand = useCallback((command: PlayerCommand) => {
-    const el = audio.current;
     if (command.type === 'reload') window.location.reload();
-    if (!el) return;
-    if (command.type === 'pause') el.pause();
-    if (command.type === 'play') void quiet(el.play());
-    if (command.type === 'volume') el.volume = command.value / PERCENT;
+    if (command.type === 'volume') volume.current = command.value;
+    const current = engine.current;
+    if (!current) return;
+    if (command.type === 'pause') current.pause();
+    if (command.type === 'play') current.play();
+    if (command.type === 'volume') current.setVolume(command.value);
   }, []);
 
   const { items, player, connected } = useLive(playerKey, { onCommand });
   const current = items.find((item) => item.status === 'playing');
   const hasQueued = items.some((item) => item.status === 'queued');
+  const currentRef = useRef<QueueItem | undefined>(undefined);
+  currentRef.current = current;
 
   const report = useCallback(async () => {
-    const el = audio.current;
-    if (!el) return;
-    await quiet(api(`/api/play/report?${q}`, { paused: el.paused, volume: Math.round(el.volume * PERCENT), positionMs: Math.round(el.currentTime * MS_PER_SECOND) }));
+    const active = engine.current;
+    if (!active) return;
+    await quiet(api(`/api/play/report?${q}`, { paused: active.paused(), volume: volume.current, positionMs: active.positionMs() }));
   }, [q]);
 
+  /** Song beenden – mit der ID, die beim Start galt, damit nichts doppelt weiterspringt. */
   const finish = useCallback(
-    async (skipped: boolean) => {
-      if (current) await quiet(api(`/api/play/ended?${q}`, { id: current.id, skipped }));
+    async (id: number, skipped: boolean) => {
+      await quiet(api(`/api/play/ended?${q}`, { id, skipped }));
     },
-    [current, q],
+    [q],
   );
+
+  useEffect(() => {
+    if (player) volume.current = player.volume;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur der erste Zustand zählt
+  }, [player === undefined]);
 
   // Läuft nichts, aber es gibt Wünsche → Wiedergabe starten.
   useEffect(() => {
     if (started && !current && hasQueued) void quiet(api(`/api/play/start?${q}`, {}));
   }, [started, current, hasQueued, q]);
 
-  // Neuer Song → Quelle setzen und abspielen.
+  // Neuer Song → passende Abspielart wählen.
   useEffect(() => {
-    const el = audio.current;
-    if (!el || !started) return undefined;
+    if (!started) return undefined;
     setError('');
-    if (!current) {
-      el.removeAttribute('src');
-      el.load();
-      return undefined;
-    }
-    if (current.provider !== 'local' || !current.url) {
+    audio.current?.pause();
+    yt.current?.pauseVideo();
+    engine.current = null;
+    if (!current) return undefined;
+    const id = current.id;
+    if (!PLAYABLE.has(current.provider) || (current.provider === 'local' && !current.url)) {
       setError(`${trackLabel(current)} kann dieser Player noch nicht abspielen – wird übersprungen.`);
-      const timer = setTimeout(() => void finish(true), SKIP_UNPLAYABLE_MS);
+      const timer = setTimeout(() => void finish(id, true), SKIP_UNPLAYABLE_MS);
       return () => clearTimeout(timer);
     }
-    el.src = `${current.url}?${q}`;
+    if (current.provider === 'youtube') {
+      void startYouTube(current.trackId, id);
+      return undefined;
+    }
+    startAudio(`${current.url}?${q}`);
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur bei neuem Song neu starten
+  }, [current?.id, started]);
+
+  const startAudio = (src: string): void => {
+    const el = audio.current;
+    if (!el) return;
+    el.src = src;
+    el.volume = volume.current / PERCENT;
+    engine.current = {
+      play: () => void quiet(el.play()),
+      pause: () => el.pause(),
+      setVolume: (value) => {
+        el.volume = value / PERCENT;
+      },
+      paused: () => el.paused,
+      positionMs: () => Math.round(el.currentTime * MS_PER_SECOND),
+    };
     const play = async (): Promise<void> => {
       try {
         await el.play();
@@ -73,15 +120,50 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
       }
     };
     void play();
-    return undefined;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur bei neuem Song neu laden
-  }, [current?.id, started]);
+  };
 
-  // Lautstärke vom Server übernehmen, sobald bekannt.
-  useEffect(() => {
-    if (audio.current && player) audio.current.volume = player.volume / PERCENT;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim ersten Zustand
-  }, [player === undefined]);
+  const startYouTube = async (videoId: string, itemId: number): Promise<void> => {
+    const YT = await loadYouTubeApi();
+    const box = ytBox.current;
+    if (!box || currentRef.current?.id !== itemId) return;
+    const bind = (target: YtPlayer): void => {
+      target.setVolume(volume.current);
+      engine.current = {
+        play: () => target.playVideo(),
+        pause: () => target.pauseVideo(),
+        setVolume: (value) => target.setVolume(value),
+        paused: () => target.getPlayerState() === YT_PAUSED,
+        positionMs: () => Math.round(target.getCurrentTime() * MS_PER_SECOND),
+      };
+      target.playVideo();
+    };
+    if (yt.current) {
+      yt.current.loadVideoById(videoId);
+      bind(yt.current);
+      return;
+    }
+    const inner = document.createElement('div');
+    box.replaceChildren(inner);
+    yt.current = new YT.Player(inner, {
+      videoId,
+      width: '100%',
+      height: '100%',
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: (event) => bind(event.target),
+        onStateChange: (event) => {
+          const now = currentRef.current;
+          if (event.data === YT_ENDED && now) void finish(now.id, false);
+          void report();
+        },
+        onError: () => {
+          const now = currentRef.current;
+          setError('YouTube kann dieses Video hier nicht abspielen – wird übersprungen.');
+          if (now) setTimeout(() => void finish(now.id, true), SKIP_UNPLAYABLE_MS);
+        },
+      },
+    });
+  };
 
   useEffect(() => {
     const timer = setInterval(() => void report(), REPORT_MS);
@@ -89,16 +171,16 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
   }, [report]);
 
   const next = items.find((item) => item.status === 'queued');
+  const showVideo = started && current?.provider === 'youtube';
 
   return (
     <div className="player-view" onClick={() => setStarted(true)}>
       <audio
         ref={audio}
-        onEnded={() => void finish(false)}
-        onError={() => current && void finish(true)}
+        onEnded={() => current && void finish(current.id, false)}
+        onError={() => current?.provider === 'local' && void finish(current.id, true)}
         onPlay={() => void report()}
         onPause={() => void report()}
-        onVolumeChange={() => void report()}
       />
       {!started ? (
         <button className="primary big-start" onClick={() => setStarted(true)}>
@@ -114,6 +196,7 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
           {next && <p className="muted small">Als Nächstes: {trackLabel(next)}</p>}
         </div>
       )}
+      <div className={showVideo ? 'yt-box' : 'yt-box hidden-video'} ref={ytBox} />
     </div>
   );
 }
