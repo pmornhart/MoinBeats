@@ -15,7 +15,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 - [x] **B9 KI-DJ** (0.9.0) – Seite „KI-DJ“ und `!dj` im Chat; Claude (offizielles SDK) oder OpenAI-kompatibel (OpenAI, Gemini, Groq, OpenRouter, Ollama)
 - [x] **B10 Overlays** (0.10.0) – Läuft gerade, Als Nächstes, Wunsch-Hinweis für OBS; 4 Stile, Live-Vorschau
 - [x] **B11 Installation & Update** (0.11.0) – Proxmox-Einzeiler (LXC), install.sh, Docker, Update-Knopf mit Sicherung und Rückfall
-- [ ] **B12 Anbindung an Moin_Julia** und Gesamttest
+- [x] **B12 Anbindung an Moin_Julia** (0.12.0) und Gesamttest – Moin_Julia 0.78.0 reicht Musik-Befehle per Schlüssel weiter
 
 ## Geplante Chat-Befehle
 `!sr` / `!songrequest` (Suche oder Link), `!song` / `!currentsong`, `!queue` / `!songlist`, `!wrongsong` / `!removesong`, `!mysong` (eigene Position), `!lastsong`, `!skip`, `!voteskip`, `!pause`, `!play`, `!volume`, `!srclear`, `!sron` / `!sroff`, `!dj <wunsch>`.

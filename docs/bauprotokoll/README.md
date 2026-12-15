@@ -13,3 +13,4 @@
 | 09 | 15.12.2026 | [KI-DJ](09-ki-dj.md) | 0.9.0 |
 | 10 | 15.12.2026 | [Overlays](10-overlays.md) | 0.10.0 |
 | 11 | 15.12.2026 | [Installation & Update](11-installation-update.md) | 0.11.0 |
+| 12 | 15.12.2026 | [Anbindung an Moin_Julia & Gesamttest](12-moin-julia.md) | 0.12.0 |

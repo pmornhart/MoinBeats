@@ -65,6 +65,12 @@ export class ChatCommandService {
     return sanitizeChatSettings(getJsonSetting(this.db, SETTINGS_KEY, {}));
   }
 
+  /** Alle eingeschalteten Befehlsnamen ohne Zeichen davor (Standard- und Zusatznamen). */
+  commandNames(): string[] {
+    const settings = this.settings();
+    return COMMANDS.filter((command) => settings.commands[command.id].enabled).flatMap((command) => [...command.names, ...settings.commands[command.id].aliases]);
+  }
+
   saveSettings(input: unknown): ChatSettings {
     const clean = sanitizeChatSettings(input);
     setJsonSetting(this.db, SETTINGS_KEY, clean);

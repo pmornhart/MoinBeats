@@ -394,6 +394,25 @@ await step('Overlays: Vorschau, Aussehen speichern, Links für OBS, Läuft gerad
   await obs.close();
 });
 
+await step('Moin_Julia-Anbindung: einschalten, Schlüssel, Befehl von außen, Eintrag im Verlauf', async () => {
+  await page.click('.sidebar >> text=Chat & Befehle');
+  await page.locator('#link-box').getByText('Anbindung aus').waitFor();
+  await page.check('#link-enabled');
+  await page.locator('#link-box p.ok', { hasText: 'Anbindung an.' }).waitFor();
+  const token = await page.locator('#link-token').inputValue();
+  if (!token.startsWith('mb_')) throw new Error('kein Schlüssel');
+  const julia = await request.newContext();
+  const denied = await julia.get(`${URL}/api/ext/status`, { headers: { authorization: 'Bearer falsch' } });
+  if (denied.status() !== 401) throw new Error(`falscher Schlüssel: ${denied.status()}`);
+  const answer = await (await julia.post(`${URL}/api/ext/chat`, { headers: { authorization: `Bearer ${token}` }, data: { platform: 'twitch', user: 'juliatest', role: 'viewer', text: '!queue' } })).json();
+  await julia.dispose();
+  if (!answer.handled || !answer.reply) throw new Error(`Antwort: ${JSON.stringify(answer)}`);
+  await page.reload();
+  await page.locator('.chat-log li', { hasText: 'juliatest' }).getByText('über Moin_Julia').waitFor();
+  await page.locator('#link-box').scrollIntoViewIfNeeded();
+  await shot(page, '12-moin-julia');
+});
+
 await step('Update: neue Version erkannt, Knopf stößt das Update an (Server mit MB_INSTALL=lxc und MB_VERSION_URL auf :3198)', async () => {
   const { createServer } = await import('node:http');
   const github = createServer((req, res) => res.end('99.0.0\n'));

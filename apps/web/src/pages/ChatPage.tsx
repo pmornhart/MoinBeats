@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { CHAT_ROLES, ROLE_LABELS, type ChatRole, type ChatSettings, type CommandId, type CommandInfo } from '@moinbeats/core';
 import { api } from '../api.ts';
+import { LinkBox } from './LinkBox.tsx';
 
 interface Account {
   readonly clientId: string;
@@ -21,6 +22,7 @@ interface LogEntry {
   readonly text: string;
   readonly reply?: string;
   readonly error?: string;
+  readonly via?: 'moin_julia';
 }
 
 interface ChatData {
@@ -342,13 +344,17 @@ export function ChatPage(): ReactElement {
         {error && <p className="error">{error}</p>}
       </section>
 
+      <LinkBox />
+
       {data.log.length > 0 && (
         <section className="card">
           <h2>Zuletzt im Chat</h2>
           <ul className="chat-log">
             {data.log.map((entry, index) => (
               <li key={`${entry.at}-${index}`}>
-                <span className="muted small">{new Date(entry.at).toLocaleTimeString('de-DE')} · {entry.platform}</span> <strong>{entry.user}:</strong> {entry.text}
+                <span className="muted small">{new Date(entry.at).toLocaleTimeString('de-DE')} · {entry.platform}
+                  {entry.via === 'moin_julia' && ' · über Moin_Julia'}
+                </span> <strong>{entry.user}:</strong> {entry.text}
                 {entry.reply && <div>↳ {entry.reply}</div>}
                 {entry.error && <div className="error">↳ {entry.error}</div>}
               </li>

@@ -25,6 +25,8 @@ import { OverlayService } from './overlay.ts';
 import { overlayRoutes } from './routes/overlay.ts';
 import { SystemService } from './system.ts';
 import { systemRoutes } from './routes/system.ts';
+import { LinkService } from './link.ts';
+import { linkRoutes } from './routes/link.ts';
 import { DjService } from './dj.ts';
 import { djRoutes } from './routes/dj.ts';
 import type { FetchFn } from './providers/types.ts';
@@ -100,6 +102,7 @@ export interface MoinBeatsApp {
   readonly desktop: DesktopHub;
   readonly dj: DjService;
   readonly overlay: OverlayService;
+  readonly link: LinkService;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -129,6 +132,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const chat = new ChatHub(db, queue, providers, player, desktop, options.fetchFn, dj);
   if (options.background) chat.start();
   const overlay = new OverlayService(db, queue, player, desktop, chat.commands);
+  const link = new LinkService(db, chat, overlay, options.version);
   app.addHook('onClose', async () => {
     conductor.stop();
     chat.stop();
@@ -160,6 +164,11 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     const path = request.url.split('?')[0] ?? '';
     const protectedPath = path.startsWith('/api/') || path.startsWith('/media/');
     if (!protectedPath || OPEN_ROUTES.has(path)) return;
+    // Moin_Julia & Co. melden sich nur mit dem Anbindungs-Schlüssel an.
+    if (path.startsWith('/api/ext/')) {
+      if (!link.authorized(request.headers.authorization)) await reply.code(HTTP_UNAUTHORIZED).send({ error: 'Schlüssel fehlt oder ist falsch (MoinBeats → Chat & Befehle → Moin_Julia).' });
+      return;
+    }
     if (KEY_PREFIXES.some((prefix) => path.startsWith(prefix)) && hasKey(request)) return;
     if (!loggedIn(request)) await reply.code(HTTP_UNAUTHORIZED).send({ error: 'Bitte anmelden.' });
   });
@@ -233,6 +242,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     fetchFn: options.fetchFn,
   });
   await systemRoutes(app, { system });
+  await linkRoutes(app, { link, publicUrl: options.publicUrl });
   /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
   const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
@@ -254,5 +264,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player, providers, spotify, conductor, chat, desktop, dj, overlay };
+  return { app, queue, library, player, providers, spotify, conductor, chat, desktop, dj, overlay, link };
 }

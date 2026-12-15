@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.12.0 – 15.12.2026
+- Neu: **Anbindung an Moin_Julia** (Seite „Chat & Befehle“ → „Über Moin_Julia“). Einschalten, Adresse und Schlüssel in Moin_Julia eintragen (Chatbot → Spotify → MoinBeats) – dann reicht Julia die Musik-Befehle aus dem Twitch-/Kick-Chat an MoinBeats weiter und schreibt die Antwort in den Chat. Ein eigener Bot in MoinBeats ist dann nicht nötig.
+- Der Schlüssel ist geheim (versteckt, kopieren, neu erzeugen mit Nachfrage); ohne gültigen Schlüssel kommt niemand rein.
+- Im Chat-Verlauf steht „über Moin_Julia“ bei weitergereichten Befehlen.
+- Gesamttest aller Bausteine.
+
 ## 0.11.0 – 15.12.2026
 - Neu: **Proxmox-Einzeiler** – ein Befehl in der Proxmox-Shell legt einen Debian-Container an und installiert MoinBeats als Dienst (Standard oder alles selbst einstellen, feste IP, VLAN …). Am Ende stehen Adresse und Einrichtungs-Code da.
 - Neu: **Docker** (`docker compose up -d --build`), Daten im Volume.

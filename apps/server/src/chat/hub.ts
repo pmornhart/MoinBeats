@@ -17,6 +17,8 @@ export interface ChatLogEntry {
   readonly text: string;
   readonly reply?: string;
   readonly error?: string;
+  /** Kam über Moin_Julia statt direkt aus dem Chat. */
+  readonly via?: 'moin_julia';
 }
 
 const LOG_LIMIT = 30;
@@ -58,6 +60,21 @@ export class ChatHub {
       this.log.unshift({ at: Date.now(), platform: message.platform, user: message.user, text: message.text, reply, error });
       this.log.splice(LOG_LIMIT);
     }
+    return reply;
+  }
+
+  /** Nachricht von Moin_Julia: Antwort nur zurückgeben, Moin_Julia schreibt sie selbst in den Chat. */
+  async external(message: ChatMessage): Promise<string | undefined> {
+    let reply: string | undefined;
+    let error: string | undefined;
+    try {
+      reply = await this.commands.handle(message);
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+    this.log.unshift({ at: Date.now(), platform: message.platform, user: message.user, text: message.text, reply, error, via: 'moin_julia' });
+    this.log.splice(LOG_LIMIT);
+    if (error) throw new Error(error);
     return reply;
   }
 
