@@ -11,3 +11,4 @@
 | 07 | 15.12.2026 | [Chat-Bot Twitch & Kick](07-chat-bot.md) | 0.7.0 |
 | 08 | 15.12.2026 | [Player am PC (Windows-Helfer)](08-desktop-helfer.md) | 0.8.0 |
 | 09 | 15.12.2026 | [KI-DJ](09-ki-dj.md) | 0.9.0 |
+| 10 | 15.12.2026 | [Overlays](10-overlays.md) | 0.10.0 |

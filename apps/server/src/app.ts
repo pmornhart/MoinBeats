@@ -21,6 +21,8 @@ import { chatRoutes } from './routes/chat.ts';
 import { ChatHub } from './chat/hub.ts';
 import { DesktopHub } from './desktop.ts';
 import { desktopRoutes } from './routes/desktop.ts';
+import { OverlayService } from './overlay.ts';
+import { overlayRoutes } from './routes/overlay.ts';
 import { DjService } from './dj.ts';
 import { djRoutes } from './routes/dj.ts';
 import type { FetchFn } from './providers/types.ts';
@@ -89,6 +91,7 @@ export interface MoinBeatsApp {
   readonly chat: ChatHub;
   readonly desktop: DesktopHub;
   readonly dj: DjService;
+  readonly overlay: OverlayService;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -117,6 +120,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const dj = new DjService(db, queue, providers, options.fetchFn);
   const chat = new ChatHub(db, queue, providers, player, desktop, options.fetchFn, dj);
   if (options.background) chat.start();
+  const overlay = new OverlayService(db, queue, player, desktop, chat.commands);
   app.addHook('onClose', async () => {
     conductor.stop();
     chat.stop();
@@ -212,6 +216,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   await chatRoutes(app, { hub: chat, publicUrl: options.publicUrl });
   await desktopRoutes(app, { desktop, player });
   await djRoutes(app, { dj });
+  await overlayRoutes(app, { overlay });
   /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
   const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
@@ -233,5 +238,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player, providers, spotify, conductor, chat, desktop, dj };
+  return { app, queue, library, player, providers, spotify, conductor, chat, desktop, dj, overlay };
 }

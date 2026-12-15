@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.10.0 – 15.12.2026
+- Neu: **Overlays für OBS** (Seite „Overlays“): „Läuft gerade“ mit Cover, Wünscher und Fortschrittsbalken, „Als Nächstes“ mit den nächsten Wünschen und ein Wunsch-Hinweis („Wünsch dir einen Song: !sr …“ bzw. „Wünsche geschlossen“).
+- Durchsichtiger Hintergrund, Link als Browserquelle einfügen, fertig. Änderungen am Aussehen kommen ohne Neuladen in OBS an.
+- 4 Stile (Dunkel, Hell, Glas, Neon), eigene Akzentfarbe, Cover/Wünscher/Fortschritt an- und abschaltbar, Anzahl Songs einstellbar, eigene Hinweis-Texte.
+- „Läuft gerade“ zeigt auch Songs vom PC (Apple-Music-App, Amazon Music …) über den Helfer.
+- Live-Vorschau im Dashboard in Originalgröße; die Links bleiben versteckt, bis man „Link zeigen“ drückt (sicher fürs Streamen).
+
 ## 0.9.0 – 15.12.2026
 - Neu: **KI-DJ**. Einen Wunsch eingeben („was Ruhiges zum Chillen“, „90er Eurodance“), die KI sucht passende Songs bei deinen Musik-Anbietern und stellt sie in die Warteschlange.
 - Im Chat: `!dj <Wunsch>` (Standard: Mods), Anzahl Songs einstellbar.

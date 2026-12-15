@@ -13,7 +13,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 - [x] **B7 Chat-Bot Twitch & Kick** (0.7.0) – Twitch (EventSub-WebSocket) und Kick (Webhook mit Signatur), 15 Befehle mit Zweitnamen, Rechte, eigene Namen, Wartezeit, Test-Chat
 - [x] **B8 Desktop-Helfer für Windows** (0.8.0) – .cmd zum Doppelklicken (PowerShell + Windows-Mediensteuerung), „Läuft gerade“ und Steuerung für jeden Player am PC, auch per Chat
 - [x] **B9 KI-DJ** (0.9.0) – Seite „KI-DJ“ und `!dj` im Chat; Claude (offizielles SDK) oder OpenAI-kompatibel (OpenAI, Gemini, Groq, OpenRouter, Ollama)
-- [ ] **B10 Overlays** – Läuft gerade, Warteschlange, Wunsch-Hinweis für OBS
+- [x] **B10 Overlays** (0.10.0) – Läuft gerade, Als Nächstes, Wunsch-Hinweis für OBS; 4 Stile, Live-Vorschau
 - [ ] **B11 Installation & Update** – Proxmox-Einzeiler (LXC), Docker, `update`-Befehl, Update-Knopf
 - [ ] **B12 Anbindung an Moin_Julia** und Gesamttest
 

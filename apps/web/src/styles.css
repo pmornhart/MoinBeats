@@ -151,3 +151,50 @@ table.commands td input:not([type=checkbox]) { width: 100%; min-width: 110px; }
 @media (max-width: 700px) { table.commands th:nth-child(3), table.commands td:nth-child(3) { display: none; } }
 .row > input.short { flex: 0 0 140px; width: 140px; }
 input.short { width: 140px; }
+
+/* --- Overlays (Dashboard) --- */
+.overlay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.overlay-grid .card { display: flex; flex-direction: column; gap: 10px; }
+.overlay-grid h2, .overlay-grid p { margin: 0; }
+.overlay-preview { border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
+  background-color: #2a2d52; background-image: linear-gradient(45deg, #23264a 25%, transparent 25%, transparent 75%, #23264a 75%),
+  linear-gradient(45deg, #23264a 25%, transparent 25%, transparent 75%, #23264a 75%); background-size: 20px 20px; background-position: 0 0, 10px 10px; }
+.overlay-preview { position: relative; }
+.overlay-preview iframe { position: absolute; top: 0; left: 0; border: 0; background: transparent; transform-origin: 0 0; }
+.grid-form label.check { flex-direction: row; align-items: center; }
+.overlay-link { width: 100%; font-family: monospace; font-size: 12px; }
+input.color-pick { width: 72px !important; min-width: 72px; height: 42px !important; flex: none !important; align-self: flex-start; padding: 3px 5px; cursor: pointer; }
+
+/* --- Overlays (Browser-Quelle in OBS) --- */
+html.overlay-page, html.overlay-page body { background: transparent !important; overflow: hidden; }
+.ov { --ov-accent: #ff4fa3; --ov-bg: rgba(15, 16, 32, 0.92); --ov-text: #fff; --ov-muted: rgba(255, 255, 255, 0.7); --ov-border: rgba(255, 255, 255, 0.08);
+  padding: 8px; font-family: 'Inter', system-ui, sans-serif; color: var(--ov-text); }
+.ov-theme-hell { --ov-bg: rgba(255, 255, 255, 0.95); --ov-text: #15172e; --ov-muted: rgba(21, 23, 46, 0.65); --ov-border: rgba(0, 0, 0, 0.08); }
+.ov-theme-glas { --ov-bg: rgba(255, 255, 255, 0.12); --ov-border: rgba(255, 255, 255, 0.25); }
+.ov-theme-neon { --ov-bg: rgba(5, 5, 15, 0.9); --ov-border: var(--ov-accent); }
+.ov-card { background: var(--ov-bg); border: 1px solid var(--ov-border); border-left: 5px solid var(--ov-accent); border-radius: 16px;
+  padding: 14px 18px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(12px); animation: ov-in 0.6s ease-out; }
+.ov-theme-neon .ov-card { box-shadow: 0 0 18px var(--ov-accent), inset 0 0 12px rgba(255, 255, 255, 0.04); }
+@keyframes ov-in { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+.ov-now { display: flex; gap: 16px; align-items: center; }
+.ov-cover { width: 104px; height: 104px; border-radius: 12px; object-fit: cover; flex: none; }
+.ov-cover-empty { display: grid; place-items: center; font-size: 44px; background: linear-gradient(135deg, var(--ov-accent), #7c5cff); }
+.ov-text { min-width: 0; flex: 1; }
+.ov-label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ov-accent); font-weight: 700; }
+.ov-now .ov-title { font-size: 26px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-now .ov-artist { font-size: 18px; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-by { font-size: 14px; color: var(--ov-muted); }
+.ov-progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ov-muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.ov-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--ov-border); overflow: hidden; }
+.ov-bar i { display: block; height: 100%; background: var(--ov-accent); transition: width 0.25s linear; }
+.ov-head { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--ov-accent); }
+.ov-list ol { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
+.ov-list li { display: grid; }
+.ov-list li::marker { color: var(--ov-accent); font-weight: 800; }
+.ov-list .ov-title { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-list .ov-artist { font-size: 14px; color: var(--ov-muted); }
+.ov-list .ov-by { font-size: 12px; }
+.ov-empty { color: var(--ov-muted); }
+.ov-hint { font-size: 24px; font-weight: 700; text-align: center; }
+.ov-hint.closed { border-left-color: #888; opacity: 0.85; }
+.ov-error { color: #fff; background: #b00020; padding: 8px 12px; border-radius: 8px; font-family: system-ui, sans-serif; display: inline-block; }

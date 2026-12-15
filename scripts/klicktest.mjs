@@ -363,6 +363,37 @@ await step('KI-DJ: OpenAI-kompatiblen Dienst einrichten, Wunsch auflegen, !dj im
   }
 });
 
+await step('Overlays: Vorschau, Aussehen speichern, Links für OBS, Läuft gerade und Hinweis live', async () => {
+  await page.click('.sidebar >> text=Overlays');
+  await page.locator('.overlay-grid iframe').nth(2).waitFor();
+  if ((await page.locator('.overlay-grid iframe').count()) !== 3) throw new Error('nicht 3 Vorschauen');
+  await page.selectOption('#overlay-theme', 'neon');
+  await page.fill('#overlay-hint', 'Wünsch dir was mit {prefix}sr <Song>');
+  await page.click('#overlay-save');
+  await page.getByText('Gespeichert – die Overlays').waitFor();
+  await page.locator('#overlay-laeuft').getByText('Link zeigen').click();
+  const link = await page.locator('#overlay-laeuft .overlay-link').inputValue();
+  if (!link.includes('/overlay?typ=laeuft&key=')) throw new Error(`Link falsch: ${link}`);
+  await page.locator('#overlay-laeuft').getByText('Link verstecken').click();
+  await page.frameLocator('#overlay-hinweis iframe').locator('#ov-hint', { hasText: 'Wünsch dir was mit !sr <Song>' }).waitFor();
+  await shot(page, '10-overlays');
+  const key = new globalThis.URL(link).searchParams.get('key');
+  await page.request.post(`${URL}/api/play/desktop?key=${key}`, { data: { app: 'AppleInc.AppleMusicWin_x!App', title: 'Bürolied', artist: 'Die Ärzte', playing: true, positionMs: 61000, durationMs: 200000 } });
+  const obs = await context.newPage();
+  obs.on('pageerror', (err) => errors.push(`Overlay: ${err.message}`));
+  await obs.setViewportSize({ width: 640, height: 160 });
+  await obs.goto(link);
+  await obs.locator('#ov-now .ov-title').waitFor();
+  const bg = await obs.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  if (bg !== 'rgba(0, 0, 0, 0)') throw new Error(`Hintergrund nicht durchsichtig: ${bg}`);
+  await obs.addStyleTag({ content: 'html.overlay-page body { background: #3b3f70 !important; }' });
+  await obs.waitForTimeout(800);
+  await shot(obs, '10-overlay-laeuft');
+  await obs.goto(link.replace('typ=laeuft', 'typ=gibtsnicht'));
+  await obs.getByText('Unbekanntes Overlay').waitFor();
+  await obs.close();
+});
+
 await step('Unterseite neu laden bleibt auf der Seite', async () => {
   await page.goto(`${URL}/wuensche`);
   await page.getByText('Regeln für Wünsche').waitFor();

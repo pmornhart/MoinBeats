@@ -3,6 +3,7 @@ import { api, type Status } from './api.ts';
 import { AuthPage } from './pages/AuthPage.tsx';
 import { Layout, PAGES, type PageId } from './Layout.tsx';
 import { PlayerView } from './pages/PlayerView.tsx';
+import { OverlayView } from './pages/OverlayView.tsx';
 
 /*
  * Führender Schrägstrich eines Pfads.
@@ -21,6 +22,7 @@ export function App(): ReactElement {
   const params = new URLSearchParams(window.location.search);
   const key = params.get('key');
   if (window.location.pathname === '/play' && key) return <PlayerView playerKey={key} />;
+  if (window.location.pathname === '/overlay' && key) return <OverlayView playerKey={key} kind={params.get('typ')} demo={params.get('demo') === '1'} />;
   return <Dashboard />;
 }
 
