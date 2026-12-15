@@ -3,6 +3,7 @@ import { trackLabel, type QueueItem } from '@moinbeats/core';
 import { api, quiet } from '../api.ts';
 import { useLive, type PlayerCommand } from '../live.ts';
 import { YT_ENDED, YT_PAUSED, loadYouTubeApi, type YtPlayer } from '../engines/youtube.ts';
+import { EMBED_URLS, loadSoundCloudApi, soundcloudEmbedUrl } from '../engines/embeds.ts';
 import { MK_COMPLETED, MK_ENDED, MK_PAUSED, getMusicKit, type MusicKitInstance } from '../engines/musickit.ts';
 
 const REPORT_MS = 5000;
@@ -10,6 +11,10 @@ const PERCENT = 100;
 const SKIP_UNPLAYABLE_MS = 3000;
 const MS_PER_SECOND = 1000;
 const DEFAULT_VOLUME = 70;
+/** Ohne bekannte Länge (Deezer/TIDAL) wird nach dieser Zeit weitergeschaltet. */
+const FALLBACK_SONG_MS = 4 * 60 * 1000;
+/** Kleiner Puffer, weil der Einbett-Player erst laden muss. */
+const EMBED_LOAD_MS = 4000;
 
 /** Gemeinsame Steuerung für alle Abspielarten (Audio-Datei, YouTube …). */
 interface Engine {
@@ -20,7 +25,7 @@ interface Engine {
   positionMs(): number;
 }
 
-const PLAYABLE = new Set(['local', 'youtube', 'applemusic']);
+const PLAYABLE = new Set(['local', 'youtube', 'applemusic', 'soundcloud', 'deezer', 'tidal']);
 /** Läuft in einer anderen App (der Server steuert sie), das Fenster zeigt nur an. */
 const REMOTE = new Set(['spotify']);
 
@@ -34,6 +39,8 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
   const yt = useRef<YtPlayer | null>(null);
   const ytCreating = useRef(false);
   const apple = useRef<MusicKitInstance | null>(null);
+  const [embedUrl, setEmbedUrl] = useState('');
+  const embedFrame = useRef<HTMLIFrameElement>(null);
   const [appleLogin, setAppleLogin] = useState(false);
   const engine = useRef<Engine | null>(null);
   const volume = useRef(DEFAULT_VOLUME);
@@ -89,6 +96,7 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
     yt.current?.pauseVideo();
     apple.current?.stop();
     setAppleLogin(false);
+    setEmbedUrl('');
     engine.current = null;
     if (!current) return undefined;
     const id = current.id;
@@ -106,6 +114,12 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
       void startApple(current.trackId, id);
       return undefined;
     }
+    if (current.provider === 'soundcloud') {
+      setEmbedUrl(soundcloudEmbedUrl(current.trackId));
+      return undefined;
+    }
+    const embed = EMBED_URLS[current.provider];
+    if (embed) return startTimedEmbed(embed(current.trackId), current.durationMs, id);
     startAudio(`${current.url}?${q}`);
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur bei neuem Song neu starten
@@ -133,6 +147,77 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
       }
     };
     void play();
+  };
+
+  /** Deezer/TIDAL: Player einbetten, Ende über die Songlänge erkennen, Pause hält den Zeitgeber an. */
+  const startTimedEmbed = (src: string, durationMs: number, itemId: number): (() => void) => {
+    setEmbedUrl(src);
+    let remaining = (durationMs > 0 ? durationMs : FALLBACK_SONG_MS) + EMBED_LOAD_MS;
+    let startedAt = Date.now();
+    let paused = false;
+    let timer = setTimeout(() => void finish(itemId, false), remaining);
+    engine.current = {
+      play: () => {
+        if (!paused) return;
+        paused = false;
+        startedAt = Date.now();
+        timer = setTimeout(() => void finish(itemId, false), remaining);
+      },
+      pause: () => {
+        if (paused) return;
+        paused = true;
+        clearTimeout(timer);
+        remaining -= Date.now() - startedAt;
+      },
+      setVolume: () => undefined,
+      paused: () => paused,
+      positionMs: () => Math.max(0, Date.now() - startedAt - EMBED_LOAD_MS),
+    };
+    return () => clearTimeout(timer);
+  };
+
+  /** SoundCloud: echte Steuerung über die Widget-API, sobald das iframe da ist. */
+  const bindSoundCloud = async (): Promise<void> => {
+    const frame = embedFrame.current;
+    const now = currentRef.current;
+    if (!frame || now?.provider !== 'soundcloud') return;
+    const itemId = now.id;
+    try {
+      const SC = await loadSoundCloudApi();
+      const widget = SC.Widget(frame);
+      let paused = false;
+      let position = 0;
+      widget.bind(SC.Widget.Events.READY, () => {
+        widget.setVolume(volume.current);
+        widget.play();
+      });
+      widget.bind(SC.Widget.Events.FINISH, () => void finish(itemId, false));
+      widget.bind(SC.Widget.Events.ERROR, () => skipLater(itemId, 'SoundCloud kann diesen Song hier nicht abspielen'));
+      widget.bind(SC.Widget.Events.PLAY, (data) => {
+        paused = false;
+        position = data?.currentPosition ?? position;
+        void report();
+      });
+      widget.bind(SC.Widget.Events.PAUSE, (data) => {
+        paused = true;
+        position = data?.currentPosition ?? position;
+        void report();
+      });
+      engine.current = {
+        play: () => widget.play(),
+        pause: () => widget.pause(),
+        setVolume: (value) => widget.setVolume(value),
+        paused: () => paused,
+        positionMs: () => {
+          widget.getPosition((ms) => {
+            position = ms;
+          });
+          return Math.round(position);
+        },
+      };
+    } catch (err) {
+      skipLater(itemId, `SoundCloud: ${err instanceof Error ? err.message : String(err)}`);
+    }
   };
 
   const skipLater = (itemId: number, message: string): void => {
@@ -277,6 +362,17 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
             </div>
           )}
           {error && <p className="error">{error}</p>}
+          {embedUrl && (
+            <iframe
+              key={embedUrl}
+              ref={embedFrame}
+              className="embed-player"
+              src={embedUrl}
+              title="Einbett-Player"
+              allow="autoplay; encrypted-media"
+              onLoad={() => void bindSoundCloud()}
+            />
+          )}
           {next && <p className="muted small">Als Nächstes: {trackLabel(next)}</p>}
         </div>
       )}

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.6.0 – 15.12.2026
+- Deezer: Links und Suche ohne Schlüssel, der Player spielt den Deezer-Player ab (ganze Songs mit Deezer-Konto, sonst 30-Sekunden-Vorschau). Nicht abspielbare Songs werden gleich abgelehnt.
+- SoundCloud: Wünsche per Link (Titel und Künstler werden erkannt), Abspielen im SoundCloud-Player mit Pause, Weiter und Lautstärke.
+- TIDAL: Client-ID und Secret einer kostenlosen TIDAL-App eintragen, dann Links und Suche; der Player bettet den TIDAL-Player ein.
+- Bei Deezer und TIDAL erkennt MoinBeats das Song-Ende an der Länge (diese Player lassen sich nicht fernsteuern); Pause hält die Uhr an.
+
 ## 0.5.0 – 15.12.2026
 - Apple Music: Team-ID, Key-ID und .p8-Schlüssel eintragen (werden geprüft), Links und Suche im Apple-Katalog (Land wählbar).
 - Der Player spielt Apple-Music-Songs mit deinem Abo ab (MusicKit). Beim ersten Mal im Player-Fenster einmal anmelden.

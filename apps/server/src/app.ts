@@ -15,6 +15,7 @@ import { youtubeAdapter } from './providers/youtube.ts';
 import { SpotifyClient, spotifyAdapter } from './providers/spotify.ts';
 import { SpotifyConductor } from './spotify-conductor.ts';
 import { AppleMusicClient, appleAdapter } from './providers/apple.ts';
+import { deezerAdapter, soundcloudAdapter, tidalAdapter } from './providers/web-embeds.ts';
 import { spotifyRoutes } from './routes/spotify.ts';
 import type { FetchFn } from './providers/types.ts';
 import {
@@ -97,6 +98,9 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     youtubeAdapter(options.fetchFn),
     spotifyAdapter(spotify),
     appleAdapter(apple),
+    deezerAdapter(options.fetchFn),
+    tidalAdapter(options.fetchFn),
+    soundcloudAdapter(options.fetchFn),
   ]);
   const conductor = new SpotifyConductor(queue, spotify, player);
   if (options.background) conductor.start();

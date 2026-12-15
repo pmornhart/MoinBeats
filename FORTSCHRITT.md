@@ -9,7 +9,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 - [x] **B3 YouTube / YouTube Music** (0.3.0) – Suche (API-Schlüssel), Links, Abspielen im Player
 - [x] **B4 Spotify** (0.4.0) – Verbinden (PKCE), Läuft gerade, Warteschlange, Steuerung
 - [x] **B5 Apple Music** (0.5.0) – Developer-Token aus .p8, Anmeldung mit MusicKit, Abspielen im Player, Suche
-- [ ] **B6 Deezer, TIDAL, SoundCloud** – Suche/Links und Abspielen
+- [x] **B6 Deezer, TIDAL, SoundCloud** (0.6.0) – Deezer ohne Schlüssel, TIDAL mit App-Zugang, SoundCloud per Link; Abspielen über die Einbett-Player
 - [ ] **B7 Chat-Bot Twitch & Kick** – Bot-Konto verbinden, alle Befehle (siehe unten), Rechte, Abklingzeit, Limits
 - [ ] **B8 Desktop-Helfer für Windows** – liest jeden Player am PC (Apple-Music-App, Amazon Music, VLC …), Steuerung
 - [ ] **B9 KI-DJ** – Prompt auf der Webseite und `!dj` im Chat, KI-Anbieter wählbar (Claude, Gemini, OpenAI-kompatibel, Ollama)

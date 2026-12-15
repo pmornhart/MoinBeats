@@ -125,3 +125,11 @@ a { color: var(--accent); }
 /* B5: Apple Music */
 .apple-login { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 12px 0; }
 textarea { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; }
+
+.embed-player {
+  width: min(100%, 560px);
+  height: 160px;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 12px;
+}

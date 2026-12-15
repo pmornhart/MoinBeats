@@ -193,6 +193,31 @@ await step('YouTube-Link als Wunsch (echtes Netz, oEmbed)', async () => {
   }
 });
 
+const embedsAdded = [];
+await step('Deezer und SoundCloud einschalten, Links als Wunsch (echtes Netz)', async () => {
+  await page.click('.sidebar >> text=Musik-Anbieter');
+  for (const id of ['deezer', 'soundcloud']) {
+    await page.check(`#enable-${id}`);
+    await page.locator(`[data-provider=${id}] button.primary`).click();
+    await page.locator(`[data-provider=${id}]`).getByText('Gespeichert.').waitFor();
+  }
+  await page.click('.sidebar >> text=Song-Wünsche');
+  const links = [
+    ['deezer', 'https://www.deezer.com/de/track/3135556', 'Harder, Better, Faster, Stronger'],
+    ['soundcloud', 'https://soundcloud.com/forss/flickermood', 'Flickermood'],
+  ];
+  for (const [id, link, title] of links) {
+    await page.fill('#add-text', link);
+    await page.click('form.card.row button');
+    const result = await Promise.race([
+      page.getByText(title).first().waitFor({ timeout: 15000 }).then(() => 'ok'),
+      page.locator('p.error').waitFor({ timeout: 15000 }).then(() => 'fehler'),
+    ]);
+    if (result === 'ok') embedsAdded.push([id, title]);
+    else console.log(`   ⚠️ ${id} nicht erreichbar: ${await page.locator('p.error').textContent()}`);
+  }
+});
+
 let playerUrl = '';
 await step('Player-Link vorhanden', async () => {
   await page.click('.sidebar >> text=Player');
@@ -213,6 +238,13 @@ await step('Player spielt beide Songs nacheinander ab', async () => {
     await shot(player, '03-player-youtube');
     await page.click('text=Überspringen');
   }
+  for (const [id, title] of embedsAdded) {
+    await player.locator('h1', { hasText: title }).waitFor({ timeout: 15000 });
+    await player.locator('iframe.embed-player').waitFor({ timeout: 15000 });
+    await player.waitForTimeout(3000);
+    await shot(player, `06-player-${id}`);
+    await page.click('text=Überspringen');
+  }
   await player.getByText('Keine Wünsche in der Warteschlange').waitFor({ timeout: 15000 });
   await shot(player, '02-player-fenster');
   await player.close();
@@ -220,7 +252,7 @@ await step('Player spielt beide Songs nacheinander ab', async () => {
 
 await step('Verlauf zeigt beide als gespielt', async () => {
   await page.click('.sidebar >> text=Song-Wünsche');
-  await page.waitForFunction((n) => document.querySelectorAll('li.played').length === n, ytAdded ? 3 : 2);
+  await page.waitForFunction((n) => document.querySelectorAll('li.played').length === n, (ytAdded ? 3 : 2) + embedsAdded.length);
 });
 
 await step('Unterseite neu laden bleibt auf der Seite', async () => {
