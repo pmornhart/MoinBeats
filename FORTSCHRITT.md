@@ -1,0 +1,24 @@
+# Fortschritt MoinBeats
+
+Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musik-Anbieter, alle gängigen Song-Befehle im Chat, KI-DJ per Prompt. Name: **MoinBeats**.
+
+## Bausteine
+
+- [x] **B1 Grundgerüst** (0.1.0) – Server, Webseite, Einrichtung/Anmeldung, Anbieter-Übersicht, Link-Erkennung
+- [ ] **B2 Warteschlange & Player** – Wunschliste (sortieren, löschen, sperren), Player-Seite im Browser/OBS, eigene MP3s
+- [ ] **B3 YouTube / YouTube Music** – Suche (API-Schlüssel), Links, Abspielen im Player
+- [ ] **B4 Spotify** – Verbinden (PKCE), Läuft gerade, Warteschlange, Steuerung
+- [ ] **B5 Apple Music** – Developer-Token aus .p8, Anmeldung mit MusicKit, Abspielen im Player, Suche
+- [ ] **B6 Deezer, TIDAL, SoundCloud** – Suche/Links und Abspielen
+- [ ] **B7 Chat-Bot Twitch & Kick** – Bot-Konto verbinden, alle Befehle (siehe unten), Rechte, Abklingzeit, Limits
+- [ ] **B8 Desktop-Helfer für Windows** – liest jeden Player am PC (Apple-Music-App, Amazon Music, VLC …), Steuerung
+- [ ] **B9 KI-DJ** – Prompt auf der Webseite und `!dj` im Chat, KI-Anbieter wählbar (Claude, Gemini, OpenAI-kompatibel, Ollama)
+- [ ] **B10 Overlays** – Läuft gerade, Warteschlange, Wunsch-Hinweis für OBS
+- [ ] **B11 Installation & Update** – Proxmox-Einzeiler (LXC), Docker, `update`-Befehl, Update-Knopf
+- [ ] **B12 Anbindung an Moin_Julia** und Gesamttest
+
+## Geplante Chat-Befehle
+`!sr` / `!songrequest` (Suche oder Link), `!song` / `!currentsong`, `!queue` / `!songlist`, `!wrongsong` / `!removesong`, `!mysong` (eigene Position), `!lastsong`, `!skip`, `!voteskip`, `!pause`, `!play`, `!volume`, `!srclear`, `!sron` / `!sroff`, `!dj <wunsch>`.
+Philips bisheriges Tool („MrBoostLive“?) ist noch unbekannt – die Befehle werden abgeglichen, sobald er die Liste schickt.
+
+## Neue Wünsche (ans Ende anhängen)
