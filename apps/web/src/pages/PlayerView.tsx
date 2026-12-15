@@ -20,6 +20,8 @@ interface Engine {
 }
 
 const PLAYABLE = new Set(['local', 'youtube']);
+/** Läuft in einer anderen App (der Server steuert sie), das Fenster zeigt nur an. */
+const REMOTE = new Set(['spotify']);
 
 /**
  * Das Player-Fenster: läuft im Browser oder als OBS-Browserquelle (/play?key=…).
@@ -29,6 +31,7 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
   const audio = useRef<HTMLAudioElement>(null);
   const ytBox = useRef<HTMLDivElement>(null);
   const yt = useRef<YtPlayer | null>(null);
+  const ytCreating = useRef(false);
   const engine = useRef<Engine | null>(null);
   const volume = useRef(DEFAULT_VOLUME);
   const [started, setStarted] = useState(false);
@@ -84,6 +87,7 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
     engine.current = null;
     if (!current) return undefined;
     const id = current.id;
+    if (REMOTE.has(current.provider)) return undefined;
     if (!PLAYABLE.has(current.provider) || (current.provider === 'local' && !current.url)) {
       setError(`${trackLabel(current)} kann dieser Player noch nicht abspielen – wird übersprungen.`);
       const timer = setTimeout(() => void finish(id, true), SKIP_UNPLAYABLE_MS);
@@ -142,24 +146,36 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
       bind(yt.current);
       return;
     }
+    // Wird der Player gerade erst gebaut, übernimmt onReady den dann aktuellen Song.
+    if (ytCreating.current) return;
+    ytCreating.current = true;
     const inner = document.createElement('div');
     box.replaceChildren(inner);
-    yt.current = new YT.Player(inner, {
+    new YT.Player(inner, {
       videoId,
       width: '100%',
       height: '100%',
       playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
       events: {
-        onReady: (event) => bind(event.target),
+        onReady: (event) => {
+          // Erst jetzt hat das Objekt seine Methoden (playVideo, pauseVideo …).
+          yt.current = event.target;
+          ytCreating.current = false;
+          const now = currentRef.current;
+          if (now?.provider !== 'youtube') return event.target.pauseVideo();
+          if (now.trackId !== videoId) event.target.loadVideoById(now.trackId);
+          return bind(event.target);
+        },
         onStateChange: (event) => {
           const now = currentRef.current;
-          if (event.data === YT_ENDED && now) void finish(now.id, false);
+          if (event.data === YT_ENDED && now?.provider === 'youtube') void finish(now.id, false);
           void report();
         },
         onError: () => {
           const now = currentRef.current;
+          if (now?.provider !== 'youtube') return;
           setError('YouTube kann dieses Video hier nicht abspielen – wird übersprungen.');
-          if (now) setTimeout(() => void finish(now.id, true), SKIP_UNPLAYABLE_MS);
+          setTimeout(() => void finish(now.id, true), SKIP_UNPLAYABLE_MS);
         },
       },
     });
@@ -192,6 +208,7 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
           <h1>{current ? current.title : 'Keine Wünsche in der Warteschlange'}</h1>
           {current && <p className="artist">{current.artist}</p>}
           {current?.requestedBy && <p className="muted">gewünscht von {current.requestedBy.name}</p>}
+          {current && REMOTE.has(current.provider) && <p className="muted small">🎧 Läuft in deiner Spotify-App</p>}
           {error && <p className="error">{error}</p>}
           {next && <p className="muted small">Als Nächstes: {trackLabel(next)}</p>}
         </div>

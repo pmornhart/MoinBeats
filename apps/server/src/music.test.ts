@@ -28,12 +28,12 @@ const THIRD_POSITION = 3;
 const DEFAULT_MINUTES = 10;
 const ONE_SECOND_MS = 1000;
 /*
- * Fehlermeldung für noch nicht eingebaute Anbieter.
- * Matches: "Spotify kommt in einem späteren Baustein."
+ * Fehlermeldung für ausgeschaltete Anbieter.
+ * Matches: "Spotify ist ausgeschaltet."
  * Rejects: "Nichts gefunden"
- * https://regex101.com/?regex=Spotify+kommt+in+einem+sp%C3%A4teren+Baustein
+ * https://regex101.com/?regex=Spotify+ist+ausgeschaltet
  */
-const NOT_CONNECTED = /Spotify kommt in einem späteren Baustein/;
+const NOT_CONNECTED = /Spotify ist ausgeschaltet/;
 
 const track = (trackId: string): Track => ({ provider: 'local', trackId, title: `Lied ${trackId}`, artist: 'Band', durationMs: 0 });
 const anna = { name: 'Anna', source: 'twitch' } as const;
@@ -99,6 +99,7 @@ test('Upload, Player-Schlüssel und Abspielen', async () => {
     setupCode: CODE,
     version: 't',
     musicDir: mkdtempSync(join(tmpdir(), 'mb-music-')),
+    publicUrl: 'http://127.0.0.1:3100',
   });
   const setup = await app.inject({ method: 'POST', url: '/api/setup', payload: { code: CODE, password: PASSWORD } });
   const cookie = String(setup.headers['set-cookie']).split(';')[0] ?? '';

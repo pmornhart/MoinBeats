@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { formatDuration, trackLabel, type ProviderCapabilities, type ProviderId, type ProviderInfo, type Track } from '@moinbeats/core';
 import { api } from '../api.ts';
+import { SpotifyBox } from './SpotifyBox.tsx';
 
 interface PublicField {
   readonly key: string;
@@ -199,6 +200,7 @@ function ProviderCard({ provider: p, onSaved }: { readonly provider: PublicProvi
           <button className="primary">Speichern</button>
         </form>
       )}
+      {p.id === 'spotify' && p.available && <SpotifyBox ready={p.enabled && p.fields.every((f) => f.set)} />}
     </section>
   );
 }

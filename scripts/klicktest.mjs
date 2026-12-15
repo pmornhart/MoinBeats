@@ -103,7 +103,7 @@ await step('Warteschlange sortieren', async () => {
 await step('Spotify-Link wird erklärt', async () => {
   await page.fill('#add-text', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC');
   await page.click('form.card.row button');
-  await page.getByText('Spotify kommt in einem späteren Baustein.').waitFor();
+  await page.getByText('Spotify ist ausgeschaltet.').waitFor();
 });
 
 await step('Regeln speichern', async () => {
@@ -134,6 +134,24 @@ await step('Ausprobieren findet eigene Datei', async () => {
   await page.fill('#provider-test', 'Erster');
   await page.getByRole('button', { name: 'Ausprobieren' }).click();
   await page.getByText('Gefunden: Erster Song').waitFor();
+});
+
+await step('Spotify einrichten: Redirect-URI, Verbinden-Link, abgelaufene Anmeldung', async () => {
+  await page.check('#enable-spotify');
+  await page.fill('#spotify-clientId', '0123456789abcdef0123456789abcdef');
+  await page.fill('#spotify-clientSecret', 'geheimes-secret');
+  await page.locator('[data-provider=spotify] button.primary').click();
+  await page.locator('[data-provider=spotify]').getByText('Gespeichert.').waitFor();
+  await page.locator('#spotify-redirect').waitFor();
+  const redirect = await page.locator('#spotify-redirect').textContent();
+  if (!redirect.endsWith('/api/spotify/callback')) throw new Error(`Redirect ${redirect}`);
+  const res = await page.request.get(`${URL}/api/spotify/connect`, { maxRedirects: 0 });
+  const location = res.headers().location ?? '';
+  if (!location.startsWith('https://accounts.spotify.com/authorize') || !location.includes('client_id=0123456789abcdef')) throw new Error(location);
+  await page.goto(`${URL}/api/spotify/callback?code=x&state=falsch`);
+  await page.getByText('Die Anmeldung ist abgelaufen').waitFor();
+  if ((await page.content()).includes('geheimes-secret')) throw new Error('Secret steht in der Seite');
+  await shot(page, '04-anbieter-spotify');
 });
 
 let ytAdded = false;

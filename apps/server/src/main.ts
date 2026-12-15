@@ -18,7 +18,7 @@ const port = Number(process.env.PORT) || DEFAULT_PORT;
  * https://regex101.com/?regex=%2F%2B%24
  */
 const TRAILING_SLASHES = /\/+$/;
-const publicUrl = (process.env.PUBLIC_URL ?? `http://localhost:${port}`).replace(TRAILING_SLASHES, '');
+const publicUrl = (process.env.PUBLIC_URL ?? `http://127.0.0.1:${port}`).replace(TRAILING_SLASHES, '');
 const dataDir = resolve(ROOT, process.env.DATA_DIR ?? 'data');
 const version = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
 
@@ -31,6 +31,8 @@ const { app } = await buildApp({
   version,
   webDir: join(ROOT, 'apps/web/dist'),
   musicDir: join(dataDir, 'music'),
+  publicUrl,
+  background: true,
   secureCookies: publicUrl.startsWith('https://'),
 });
 

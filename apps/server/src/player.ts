@@ -56,6 +56,13 @@ export class PlayerHub extends EventEmitter {
     this.emit('state', this.state());
   }
 
+  /** Zustand von außen setzen (z. B. Spotify), ohne dass das Player-Fenster als verbunden gilt. */
+  update(update: Partial<Omit<PlayerState, 'seenAt'>>): void {
+    const clean = Object.fromEntries(Object.entries(update).filter(([, value]) => value !== undefined));
+    this.current = { ...this.current, ...clean };
+    this.emit('state', this.state());
+  }
+
   command(command: PlayerCommand): void {
     if (command.type === 'volume') this.current = { ...this.current, volume: clampVolume(command.value) };
     if (command.type === 'pause' || command.type === 'play') this.current = { ...this.current, paused: command.type === 'pause' };

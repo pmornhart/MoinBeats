@@ -12,6 +12,9 @@ import { musicRoutes } from './routes/music.ts';
 import { providerRoutes } from './routes/providers.ts';
 import { ProviderRegistry, localAdapter } from './providers/registry.ts';
 import { youtubeAdapter } from './providers/youtube.ts';
+import { SpotifyClient, spotifyAdapter } from './providers/spotify.ts';
+import { SpotifyConductor } from './spotify-conductor.ts';
+import { spotifyRoutes } from './routes/spotify.ts';
 import type { FetchFn } from './providers/types.ts';
 import {
   LoginLimiter,
@@ -35,6 +38,10 @@ export interface AppOptions {
   readonly webDir?: string;
   /** Ordner für hochgeladene Musik. */
   readonly musicDir: string;
+  /** Öffentliche Adresse ohne / am Ende (für Rückleitungen von Spotify & Co.). */
+  readonly publicUrl: string;
+  /** Hintergrund-Aufgaben (Spotify abfragen) starten – in Tests aus. */
+  readonly background?: boolean;
   /** Für Tests: eigener fetch für Anfragen an Musik-Anbieter. */
   readonly fetchFn?: FetchFn;
   /** Cookie nur über HTTPS senden. */
@@ -69,6 +76,8 @@ export interface MoinBeatsApp {
   readonly library: LibraryService;
   readonly player: PlayerHub;
   readonly providers: ProviderRegistry;
+  readonly spotify: SpotifyClient;
+  readonly conductor: SpotifyConductor;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -78,7 +87,13 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const queue = new QueueService(db);
   const library = new LibraryService(db, options.musicDir);
   const player = new PlayerHub(db);
-  const providers = new ProviderRegistry(db, [localAdapter(library), youtubeAdapter(options.fetchFn)]);
+  // Spotify braucht seine eigenen Einstellungen; die Registry gibt es erst danach, darum über eine Funktion.
+  const spotifySettings = (): ReturnType<ProviderRegistry['settings']> => providers.settings('spotify');
+  const spotify = new SpotifyClient(db, spotifySettings, options.fetchFn);
+  const providers: ProviderRegistry = new ProviderRegistry(db, [localAdapter(library), youtubeAdapter(options.fetchFn), spotifyAdapter(spotify)]);
+  const conductor = new SpotifyConductor(queue, spotify, player);
+  if (options.background) conductor.start();
+  app.addHook('onClose', async () => conductor.stop());
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_UPLOAD_FILES } });
   // Nur für reply.sendFile (Musikdateien); ausgeliefert wird über eigene Routen mit Schlüssel-Prüfung.
@@ -166,6 +181,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   });
 
   await providerRoutes(app, providers);
+  await spotifyRoutes(app, { client: spotify, conductor, publicUrl: options.publicUrl });
   await musicRoutes(app, { queue, library, player, providers });
 
   if (options.webDir && existsSync(join(options.webDir, 'index.html'))) {
@@ -177,5 +193,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player, providers };
+  return { app, queue, library, player, providers, spotify, conductor };
 }

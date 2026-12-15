@@ -5,3 +5,4 @@
 | 01 | 15.12.2026 | [Grundgerüst](01-grundgeruest.md) | 0.1.0 |
 | 02 | 15.12.2026 | [Warteschlange & Player](02-warteschlange-player.md) | 0.2.0 |
 | 03 | 15.12.2026 | [YouTube / YouTube Music](03-youtube.md) | 0.3.0 |
+| 04 | 15.12.2026 | [Spotify](04-spotify.md) | 0.4.0 |

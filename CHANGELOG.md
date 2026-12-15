@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.4.0 – 15.12.2026
+- Spotify: mit dem eigenen Konto verbinden (sichere Anmeldung mit PKCE), Links und Suche als Wünsche.
+- Spotify-Songs laufen in deiner Spotify-App; MoinBeats startet sie aus der Warteschlange, merkt das Ende und macht mit dem nächsten Wunsch weiter – auch gemischt mit YouTube und eigenen Dateien.
+- Pause, Weiter und Lautstärke aus dem Dashboard steuern auch Spotify.
+- Standard-Adresse ist jetzt http://127.0.0.1:3100 (Spotify erlaubt kein „localhost“).
+- Fehler behoben: Der Player stürzte ab, wenn der Song wechselte, während YouTube noch lud.
+
 ## 0.3.0 – 15.12.2026
 - YouTube / YouTube Music: Links als Wunsch (auch ohne Schlüssel), Suche mit kostenlosem API-Schlüssel, Länge und Altersbeschränkung werden erkannt, nicht einbettbare Videos übersprungen.
 - Der Player spielt YouTube-Videos ab (Video sichtbar im Player-Fenster).

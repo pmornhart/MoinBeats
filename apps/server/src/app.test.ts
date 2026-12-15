@@ -17,7 +17,7 @@ const HTTP_TOO_MANY = 429;
 const LOGIN_ATTEMPTS = 6;
 
 const musicDir = mkdtempSync(join(tmpdir(), 'mb-test-'));
-const makeApp = async () => (await buildApp({ db: openDb(':memory:'), setupCode: CODE, version: '0.0.0-test', musicDir })).app;
+const makeApp = async () => (await buildApp({ db: openDb(':memory:'), setupCode: CODE, version: '0.0.0-test', musicDir, publicUrl: 'http://127.0.0.1:3100' })).app;
 
 const cookieOf = (setCookie: string | string[] | undefined): string => {
   const raw = Array.isArray(setCookie) ? setCookie[0] : setCookie;
