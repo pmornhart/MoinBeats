@@ -4,7 +4,8 @@
 Selbst gehostete Webseite für Streamer: Musik aus (fast) jedem Anbieter, Song-Wünsche aus dem Twitch-/Kick-Chat, „Läuft gerade“-Overlay und ein KI-DJ, dem man per Prompt Wünsche gibt („spiel was Ruhiges“). Schwesterprojekt von Moin_Julia.
 
 ## Aktueller Stand
-- Version **0.8.0**: Desktop-Helfer für Windows (`desktop/MoinBeats-Helfer.ps1`, Download als .cmd mit eingetragener Adresse und Player-Schlüssel). Liest über SMTC, was am PC läuft, meldet es an `/api/play/desktop` und holt sich Befehle ab; `!song`, `!skip`, `!pause` und `!play` nutzen ihn, wenn die Warteschlange leer ist.
+- Version **0.9.0**: KI-DJ (`apps/server/src/dj.ts`): Wunsch → KI-Songliste (JSON) → Suche über die Anbieter → Warteschlange (Quelle „dj“). Claude über `@anthropic-ai/sdk` (Standard `claude-opus-5-5`, effort low, JSON-Schema, Server-Fallback `fallbacks: "default"`), sonst OpenAI-kompatibles `/chat/completions`. `!dj` im Chat.
+- 0.8.0: Desktop-Helfer für Windows (`desktop/MoinBeats-Helfer.ps1`, Download als .cmd mit eingetragener Adresse und Player-Schlüssel). Liest über SMTC, was am PC läuft, meldet es an `/api/play/desktop` und holt sich Befehle ab; `!song`, `!skip`, `!pause` und `!play` nutzen ihn, wenn die Warteschlange leer ist.
 - 0.7.0: Chat-Bot – Twitch (OAuth, EventSub per WebSocket, Antworten über Helix), Kick (OAuth mit PKCE, Webhook mit RSA-Signaturprüfung, Antworten über /public/v1/chat), 15 Befehle mit Rechten, eigenen Namen, Wartezeit und Test-Chat im Dashboard.
 - 0.6.0: Deezer (öffentliche API, Suche + Links), TIDAL (Client-Credentials, openapi v2), SoundCloud (oEmbed, nur Links); Abspielen über Einbett-Player, SoundCloud mit Widget-API, Deezer/TIDAL mit Zeitgeber nach Songlänge.
 - 0.5.0: Apple Music (Developer-Token ES256 aus .p8, Katalog-Links/Suche, Abspielen mit MusicKit JS im Player-Fenster nach einmaliger Anmeldung).
@@ -12,10 +13,10 @@ Selbst gehostete Webseite für Streamer: Musik aus (fast) jedem Anbieter, Song-W
 - 0.3.0: YouTube/YouTube Music (Links per oEmbed ohne Schlüssel, Suche mit API-Schlüssel), Anbieter einschalten/einrichten, Such-Reihenfolge, Player spielt YouTube.
 - 0.2.0: Warteschlange mit Regeln, eigene Musik, Player-Fenster für Browser/OBS mit geheimem Link, Live-Aktualisierung (Server-Sent Events).
 - 0.1.0: Grundgerüst – Server (Fastify, SQLite in Node eingebaut), Webseite (React/Vite), Einrichtung mit Code + Passwort, Anmeldung mit Bremse gegen Passwort-Raten, Anbieter-Übersicht mit 9 Anbietern, Link-Erkennung für alle Anbieter.
-- Tests: 39 Unit/API, Klick-Test 25/25 (Helfer-Schleife zusätzlich mit PowerShell 7 unter Linux gegen den echten Server geprüft, Windows-Teil simuliert) (`scripts/klicktest.mjs`, YouTube-/Deezer-/SoundCloud-Schritte brauchen echtes Netz).
+- Tests: 42 Unit/API, Klick-Test 26/26 (Helfer-Schleife zusätzlich mit PowerShell 7 unter Linux gegen den echten Server geprüft, Windows-Teil simuliert) (`scripts/klicktest.mjs`, YouTube-/Deezer-/SoundCloud-Schritte brauchen echtes Netz).
 
 ## Offen / Nächste Schritte
-- Bausteine laut `FORTSCHRITT.md`, als Nächstes B9 KI-DJ (Prompt auf der Webseite und !dj im Chat, KI-Anbieter wählbar).
+- Bausteine laut `FORTSCHRITT.md`, als Nächstes B10 Overlays (Läuft gerade, Warteschlange, Wunsch-Hinweis für OBS).
 - Philip hat die Fragen zu Server-Ort, Chat-Bot und KI-Anbieter noch nicht beantwortet. Annahme bis dahin: Webseite auf Proxmox-LXC **und** Docker, eigener Chat-Bot in MoinBeats (Anbindung an Moin_Julia später zusätzlich), KI-Anbieter wählbar.
 - Philips bisheriges Tool („MrBoostLive“?) ist unbekannt – Befehlsliste von ihm erfragen und abgleichen.
 

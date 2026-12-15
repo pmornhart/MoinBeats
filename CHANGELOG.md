@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.0 – 15.12.2026
+- Neu: **KI-DJ**. Einen Wunsch eingeben („was Ruhiges zum Chillen“, „90er Eurodance“), die KI sucht passende Songs bei deinen Musik-Anbietern und stellt sie in die Warteschlange.
+- Im Chat: `!dj <Wunsch>` (Standard: Mods), Anzahl Songs einstellbar.
+- KI wählbar: Claude (Anthropic, Standard „claude-opus-5-5“) oder jeder OpenAI-kompatible Dienst – OpenAI, Google Gemini, Groq, OpenRouter oder kostenlos und lokal mit Ollama. Der Schlüssel bleibt geheim.
+- Bei Claude springt automatisch ein anderes Modell ein, falls ein Wunsch abgelehnt wird (Server-Fallback).
+
 ## 0.8.0 – 15.12.2026
 - Neu: **Player am PC** (Windows). Der MoinBeats-Helfer liest, was in der Apple-Music-App, bei Amazon Music, Spotify, VLC, im Browser oder in jedem anderen Player läuft, und steuert ihn (Zurück, Play/Pause, Weiter).
 - Der Helfer ist eine einzige Datei zum Doppelklicken (Player → „MoinBeats-Helfer.cmd herunterladen“). Adresse und Schlüssel sind schon eingetragen, nichts zu installieren.

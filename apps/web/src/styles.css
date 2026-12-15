@@ -149,4 +149,5 @@ table.commands th, table.commands td { text-align: left; padding: 8px 6px; borde
 table.commands td input:not([type=checkbox]) { width: 100%; min-width: 110px; }
 .chat-log { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 700px) { table.commands th:nth-child(3), table.commands td:nth-child(3) { display: none; } }
-form input.short, .row input.short { flex: 0 0 140px; width: 140px; }
+.row > input.short { flex: 0 0 140px; width: 140px; }
+input.short { width: 140px; }

@@ -21,6 +21,8 @@ import { chatRoutes } from './routes/chat.ts';
 import { ChatHub } from './chat/hub.ts';
 import { DesktopHub } from './desktop.ts';
 import { desktopRoutes } from './routes/desktop.ts';
+import { DjService } from './dj.ts';
+import { djRoutes } from './routes/dj.ts';
 import type { FetchFn } from './providers/types.ts';
 import {
   LoginLimiter,
@@ -86,6 +88,7 @@ export interface MoinBeatsApp {
   readonly conductor: SpotifyConductor;
   readonly chat: ChatHub;
   readonly desktop: DesktopHub;
+  readonly dj: DjService;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -111,7 +114,8 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const conductor = new SpotifyConductor(queue, spotify, player);
   if (options.background) conductor.start();
   const desktop = new DesktopHub();
-  const chat = new ChatHub(db, queue, providers, player, desktop, options.fetchFn);
+  const dj = new DjService(db, queue, providers, options.fetchFn);
+  const chat = new ChatHub(db, queue, providers, player, desktop, options.fetchFn, dj);
   if (options.background) chat.start();
   app.addHook('onClose', async () => {
     conductor.stop();
@@ -207,6 +211,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   await spotifyRoutes(app, { client: spotify, conductor, publicUrl: options.publicUrl });
   await chatRoutes(app, { hub: chat, publicUrl: options.publicUrl });
   await desktopRoutes(app, { desktop, player });
+  await djRoutes(app, { dj });
   /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
   const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
@@ -228,5 +233,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player, providers, spotify, conductor, chat, desktop };
+  return { app, queue, library, player, providers, spotify, conductor, chat, desktop, dj };
 }

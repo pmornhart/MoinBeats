@@ -15,6 +15,8 @@ import type { QueueService } from '../queue.ts';
 import { clampVolume, type PlayerHub } from '../player.ts';
 import type { ProviderRegistry } from '../providers/registry.ts';
 import type { DesktopHub } from '../desktop.ts';
+import type { DjService } from '../dj.ts';
+import { ProviderError } from '../providers/types.ts';
 
 /** Eine Chat-Nachricht, egal ob von Twitch, Kick oder aus dem Test-Feld im Dashboard. */
 export interface ChatMessage {
@@ -48,9 +50,11 @@ export class ChatCommandService {
   private readonly providers: ProviderRegistry;
   private readonly player: PlayerHub;
   private readonly desktop: DesktopHub | undefined;
+  private readonly dj: DjService | undefined;
 
-  constructor(db: Db, queue: QueueService, providers: ProviderRegistry, player: PlayerHub, desktop?: DesktopHub) {
+  constructor(db: Db, queue: QueueService, providers: ProviderRegistry, player: PlayerHub, desktop?: DesktopHub, dj?: DjService) {
     this.desktop = desktop;
+    this.dj = dj;
     this.db = db;
     this.queue = queue;
     this.providers = providers;
@@ -146,7 +150,7 @@ export class ChatCommandService {
         this.saveSettings({ ...settings, requestsOpen: false });
         return '⛔ Song-Wünsche sind geschlossen.';
       },
-      dj: () => `${at} der KI-DJ kommt bald – bis dahin bitte ${settings.prefix}sr <Song>.`,
+      dj: () => this.djRequest(args, message, settings),
     };
     return handlers[id]();
   }
@@ -170,6 +174,19 @@ export class ChatCommandService {
     const place = queued.findIndex((item) => item.id === result.item.id) + 1;
     const when = place === 1 ? 'kommt als Nächstes' : `ist auf Platz ${place}`;
     return `${at} ✅ „${trackLabel(result.item)}“ ${this.queue.current() ? when : 'läuft gleich'}.`;
+  }
+
+  private async djRequest(args: string, message: ChatMessage, settings: ChatSettings): Promise<string> {
+    const at = `@${message.user}`;
+    if (!this.dj) return `${at} der KI-DJ ist nicht eingerichtet.`;
+    if (!args) return `${at} so geht's: ${settings.prefix}dj <Wunsch>, z. B. ${settings.prefix}dj was Ruhiges zum Chillen`;
+    try {
+      const result = await this.dj.play(args, this.dj.settings().chatSongs, `KI-DJ für ${message.user}`);
+      if (result.added.length === 0) return `${at} 🤖 KI-DJ: nichts dazugekommen – ${result.failed.slice(0, 2).join(' | ')}`;
+      return `🤖 KI-DJ legt auf: ${result.added.join(' | ')}`;
+    } catch (err) {
+      return `${at} 🤖 ${err instanceof ProviderError ? err.message : 'Der KI-DJ ist gerade nicht erreichbar.'}`;
+    }
   }
 
   private voteskip(message: ChatMessage, settings: ChatSettings): string {

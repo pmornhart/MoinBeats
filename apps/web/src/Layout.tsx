@@ -7,6 +7,7 @@ import { ComingPage } from './pages/ComingPage.tsx';
 import { PlayerPage } from './pages/PlayerPage.tsx';
 import { WishesPage } from './pages/WishesPage.tsx';
 import { ChatPage } from './pages/ChatPage.tsx';
+import { DjPage } from './pages/DjPage.tsx';
 
 export const PAGES = [
   { id: 'start', icon: '🏠', label: 'Übersicht' },
@@ -35,6 +36,7 @@ const renderPage = (page: PageId, onNavigate: (page: PageId) => void): ReactElem
   if (page === 'player') return <PlayerPage />;
   if (page === 'wuensche') return <WishesPage />;
   if (page === 'befehle') return <ChatPage />;
+  if (page === 'dj') return <DjPage />;
   return <ComingPage page={page} />;
 };
 

@@ -60,7 +60,7 @@ export const COMMANDS: readonly CommandInfo[] = [
   { id: 'srclear', names: ['srclear', 'clearqueue'], role: 'mod', usage: '!srclear', description: 'Alle offenen Wünsche löschen' },
   { id: 'sron', names: ['sron', 'sropen'], role: 'mod', usage: '!sron', description: 'Song-Wünsche öffnen' },
   { id: 'sroff', names: ['sroff', 'srclose'], role: 'mod', usage: '!sroff', description: 'Song-Wünsche schließen' },
-  { id: 'dj', names: ['dj'], role: 'mod', usage: '!dj <Wunsch>', description: 'KI-DJ: „spiel was Ruhiges“ (kommt in Baustein B9)' },
+  { id: 'dj', names: ['dj'], role: 'mod', usage: '!dj <Wunsch>', description: 'KI-DJ: „spiel was Ruhiges“ – die KI sucht passende Songs aus' },
 ];
 
 export interface CommandSetting {

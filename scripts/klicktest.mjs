@@ -330,6 +330,39 @@ await step('Player am PC: Helfer-Download, Meldung vom Helfer, Befehl, !song im 
   await page.locator('#test-chat p', { hasText: 'Gerade läuft (Apple Music): Bürolied – Die Ärzte' }).waitFor();
 });
 
+await step('KI-DJ: OpenAI-kompatiblen Dienst einrichten, Wunsch auflegen, !dj im Chat', async () => {
+  const { createServer } = await import('node:http');
+  const ai = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ choices: [{ message: { content: '{"songs":[{"artist":"","title":"Erster Song"},{"artist":"","title":"Zweiter Song"}]}' } }] }));
+  });
+  await new Promise((resolve) => ai.listen(3199, '127.0.0.1', resolve));
+  try {
+    await page.click('.sidebar >> text=KI-DJ');
+    await page.selectOption('#dj-provider', 'openai');
+    await page.fill('#dj-baseUrl', 'http://127.0.0.1:3199/v1');
+    await page.fill('#dj-model', 'test-modell');
+    await page.click('form.grid-form button.primary');
+    await page.getByText('Gespeichert.').waitFor();
+    await page.fill('#dj-prompt', 'was Ruhiges');
+    await page.click('#dj-play');
+    await page.locator('#dj-result').getByText('In der Warteschlange').waitFor({ timeout: 20000 });
+    await shot(page, '09-ki-dj');
+    await page.click('.sidebar >> text=Chat & Befehle');
+    await page.selectOption('#test-role', 'mod');
+    await page.fill('#test-text', '!srclear');
+    await page.click('#test-chat + form button');
+    await page.locator('#test-chat p', { hasText: 'gelöscht' }).last().waitFor();
+    await page.fill('#test-text', '!dj noch was Ruhiges');
+    await page.click('#test-chat + form button');
+    await page.locator('#test-chat p', { hasText: 'KI-DJ legt auf' }).last().waitFor({ timeout: 20000 });
+    await page.fill('#test-text', '!srclear');
+    await page.click('#test-chat + form button');
+  } finally {
+    ai.close();
+  }
+});
+
 await step('Unterseite neu laden bleibt auf der Seite', async () => {
   await page.goto(`${URL}/wuensche`);
   await page.getByText('Regeln für Wünsche').waitFor();
