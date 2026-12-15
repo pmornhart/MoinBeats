@@ -17,6 +17,8 @@ import { SpotifyConductor } from './spotify-conductor.ts';
 import { AppleMusicClient, appleAdapter } from './providers/apple.ts';
 import { deezerAdapter, soundcloudAdapter, tidalAdapter } from './providers/web-embeds.ts';
 import { spotifyRoutes } from './routes/spotify.ts';
+import { chatRoutes } from './routes/chat.ts';
+import { ChatHub } from './chat/hub.ts';
 import type { FetchFn } from './providers/types.ts';
 import {
   LoginLimiter,
@@ -80,6 +82,7 @@ export interface MoinBeatsApp {
   readonly providers: ProviderRegistry;
   readonly spotify: SpotifyClient;
   readonly conductor: SpotifyConductor;
+  readonly chat: ChatHub;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -104,7 +107,12 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   ]);
   const conductor = new SpotifyConductor(queue, spotify, player);
   if (options.background) conductor.start();
-  app.addHook('onClose', async () => conductor.stop());
+  const chat = new ChatHub(db, queue, providers, player, options.fetchFn);
+  if (options.background) chat.start();
+  app.addHook('onClose', async () => {
+    conductor.stop();
+    chat.stop();
+  });
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_UPLOAD_FILES } });
   // Nur für reply.sendFile (Musikdateien); ausgeliefert wird über eigene Routen mit Schlüssel-Prüfung.
@@ -123,7 +131,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const loggedIn = (request: FastifyRequest): boolean => isValidSession(db, request.cookies[SESSION_COOKIE]);
 
   /** Alles unter /api außer den offenen Routen braucht eine Anmeldung. */
-  const OPEN_ROUTES = new Set(['/api/health', '/api/status', '/api/setup', '/api/login']);
+  const OPEN_ROUTES = new Set(['/api/health', '/api/status', '/api/setup', '/api/login', '/api/chat/kick/webhook']);
   const hasKey = (request: FastifyRequest): boolean => {
     const key = (request.query as { key?: unknown } | undefined)?.key;
     return typeof key === 'string' && sameText(key, player.key());
@@ -193,6 +201,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
 
   await providerRoutes(app, providers);
   await spotifyRoutes(app, { client: spotify, conductor, publicUrl: options.publicUrl });
+  await chatRoutes(app, { hub: chat, publicUrl: options.publicUrl });
   /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
   const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
@@ -214,5 +223,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player, providers, spotify, conductor };
+  return { app, queue, library, player, providers, spotify, conductor, chat };
 }

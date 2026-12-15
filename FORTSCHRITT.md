@@ -10,7 +10,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 - [x] **B4 Spotify** (0.4.0) – Verbinden (PKCE), Läuft gerade, Warteschlange, Steuerung
 - [x] **B5 Apple Music** (0.5.0) – Developer-Token aus .p8, Anmeldung mit MusicKit, Abspielen im Player, Suche
 - [x] **B6 Deezer, TIDAL, SoundCloud** (0.6.0) – Deezer ohne Schlüssel, TIDAL mit App-Zugang, SoundCloud per Link; Abspielen über die Einbett-Player
-- [ ] **B7 Chat-Bot Twitch & Kick** – Bot-Konto verbinden, alle Befehle (siehe unten), Rechte, Abklingzeit, Limits
+- [x] **B7 Chat-Bot Twitch & Kick** (0.7.0) – Twitch (EventSub-WebSocket) und Kick (Webhook mit Signatur), 15 Befehle mit Zweitnamen, Rechte, eigene Namen, Wartezeit, Test-Chat
 - [ ] **B8 Desktop-Helfer für Windows** – liest jeden Player am PC (Apple-Music-App, Amazon Music, VLC …), Steuerung
 - [ ] **B9 KI-DJ** – Prompt auf der Webseite und `!dj` im Chat, KI-Anbieter wählbar (Claude, Gemini, OpenAI-kompatibel, Ollama)
 - [ ] **B10 Overlays** – Läuft gerade, Warteschlange, Wunsch-Hinweis für OBS

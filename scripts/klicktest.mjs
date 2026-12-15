@@ -255,6 +255,59 @@ await step('Verlauf zeigt beide als gespielt', async () => {
   await page.waitForFunction((n) => document.querySelectorAll('li.played').length === n, (ytAdded ? 3 : 2) + embedsAdded.length);
 });
 
+const chatSay = async (text, expected) => {
+  const before = await page.locator('#test-chat p').count();
+  await page.fill('#test-text', text);
+  await page.click('#test-chat + form button');
+  await page.waitForFunction((n) => document.querySelectorAll('#test-chat p').length >= n + 2, before);
+  const answer = await page.locator('#test-chat p').last().textContent();
+  if (!expected.test(answer ?? '')) throw new Error(`${text} → ${answer}`);
+};
+
+await step('Chat & Befehle: 15 Befehle, Test-Chat mit !sr, Rechten, !queue, !wrongsong', async () => {
+  await page.click('.sidebar >> text=Chat & Befehle');
+  await page.locator('tr[data-command]').nth(14).waitFor();
+  await page.fill('#test-user', 'Anna');
+  await chatSay('!sr Zweiter Song', /✅/);
+  await chatSay('!queue', /1\. /);
+  await chatSay('!skip', /nur für Mods/);
+  await chatSay('!wrongsong', /ist raus/);
+  await chatSay('!mysong', /keinen offenen Wunsch/);
+  await page.selectOption('#test-role', 'mod');
+  await chatSay('!sroff', /geschlossen/);
+  await page.selectOption('#test-role', 'viewer');
+  await chatSay('!sr Erster Song', /gerade geschlossen/);
+  await page.selectOption('#test-role', 'mod');
+  await chatSay('!sron', /offen/);
+});
+
+await step('Eigener Befehlsname und Twitch einrichten (Secret bleibt geheim, Verbinden-Link)', async () => {
+  await page.fill('tr[data-command=sr] input[aria-label="sr eigene Namen"]', 'wunsch');
+  await page.click('#chat-save');
+  await page.getByText('Gespeichert.').first().waitFor();
+  await page.selectOption('#test-role', 'viewer');
+  await chatSay('!wunsch Erster Song', /✅/);
+  await page.selectOption('#test-role', 'broadcaster');
+  await chatSay('!srclear', /gelöscht/);
+  await page.fill('#twitch-clientId', 'test-client-id');
+  await page.fill('#twitch-secret', 'test-geheim-456');
+  await page.fill('#twitch-channel', '@MeinKanal');
+  await page.locator('[data-chat=twitch] button.primary').click();
+  await page.locator('[data-chat=twitch]').getByText('Gespeichert.').waitFor();
+  await shot(page, '07-chat-befehle');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#twitch-secret')?.placeholder.includes('gespeichert'));
+  if ((await page.content()).includes('test-geheim-456')) throw new Error('Secret steht in der Seite');
+  if ((await page.inputValue('#twitch-channel')) !== 'meinkanal') throw new Error('Kanalname nicht bereinigt');
+  const res = await page.request.get(`${URL}/api/chat/twitch/connect`, { maxRedirects: 0 });
+  const location = res.headers().location ?? '';
+  if (!location.startsWith('https://id.twitch.tv/oauth2/authorize') || !location.includes('client_id=test-client-id')) throw new Error(`falscher Link: ${location}`);
+  const anon = await request.newContext();
+  const hook = await anon.post(`${URL}/api/chat/kick/webhook`, { data: { content: '!skip' } });
+  await anon.dispose();
+  if (hook.status() !== 400) throw new Error(`Kick-Webhook ohne Signatur gab ${hook.status()}`);
+});
+
 await step('Unterseite neu laden bleibt auf der Seite', async () => {
   await page.goto(`${URL}/wuensche`);
   await page.getByText('Regeln für Wünsche').waitFor();

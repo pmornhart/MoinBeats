@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.7.0 – 15.12.2026
+- Neue Seite „Chat & Befehle“: Twitch und Kick verbinden (eigene App, sichere Anmeldung), der Bot liest den Chat und antwortet.
+- 15 Befehle: !sr, !song, !queue, !wrongsong, !mysong, !lastsong, !voteskip, !skip, !pause, !play, !volume, !srclear, !sron, !sroff, !dj – mit den bekannten Zweitnamen (!songrequest, !currentsong, !songlist, !removesong …).
+- Pro Befehl einstellbar: an/aus, wer ihn darf (Alle, Abonnenten, VIPs, Mods, Streamer) und eigene Namen (z. B. !wunsch). Dazu Zeichen vor Befehlen, Stimmen für !voteskip, Wartezeit zwischen Wünschen, Wünsche offen/zu.
+- Test-Chat im Dashboard: alles ausprobieren, ohne Twitch oder Kick zu verbinden.
+- Twitch läuft ohne öffentliche Adresse (EventSub per WebSocket). Kick braucht eine öffentlich erreichbare HTTPS-Adresse für den Webhook; jede Kick-Nachricht wird per Signatur geprüft.
+
 ## 0.6.0 – 15.12.2026
 - Deezer: Links und Suche ohne Schlüssel, der Player spielt den Deezer-Player ab (ganze Songs mit Deezer-Konto, sonst 30-Sekunden-Vorschau). Nicht abspielbare Songs werden gleich abgelehnt.
 - SoundCloud: Wünsche per Link (Titel und Künstler werden erkannt), Abspielen im SoundCloud-Player mit Pause, Weiter und Lautstärke.

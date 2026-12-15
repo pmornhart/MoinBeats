@@ -133,3 +133,20 @@ textarea { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font
   border-radius: 12px;
   margin-top: 12px;
 }
+
+/* Chat & Befehle */
+.page { display: flex; flex-direction: column; gap: 16px; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.grid-form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.grid-form label, .card .row label:not(.check) { display: flex; flex-direction: column; gap: 4px; }
+input.short { width: 110px; }
+input.grow { flex: 1; min-width: 180px; }
+.test-chat { background: var(--panel-2); border-radius: 10px; padding: 10px 14px; min-height: 60px; max-height: 260px; overflow-y: auto; margin-bottom: 10px; }
+.test-chat p { margin: 4px 0; }
+.commands-wrap { overflow-x: auto; }
+table.commands { width: 100%; border-collapse: collapse; margin: 14px 0; }
+table.commands th, table.commands td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.commands td input:not([type=checkbox]) { width: 100%; min-width: 110px; }
+.chat-log { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 700px) { table.commands th:nth-child(3), table.commands td:nth-child(3) { display: none; } }
+form input.short, .row input.short { flex: 0 0 140px; width: 140px; }
