@@ -9,6 +9,7 @@ interface PublicField {
   readonly secret: boolean;
   readonly help: string;
   readonly optional?: boolean;
+  readonly multiline?: boolean;
   readonly value?: string;
   readonly set: boolean;
 }
@@ -179,14 +180,25 @@ function ProviderCard({ provider: p, onSaved }: { readonly provider: PublicProvi
             <label key={field.key}>
               {field.label}
               {field.optional ? ' (freiwillig)' : ''}
-              <input
-                id={`${p.id}-${field.key}`}
-                type={field.secret ? 'password' : 'text'}
-                autoComplete="off"
-                value={values[field.key] ?? ''}
-                placeholder={field.secret && field.set ? '•••••• gespeichert – leer lassen zum Behalten' : ''}
-                onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-              />
+              {field.multiline ? (
+                <textarea
+                  id={`${p.id}-${field.key}`}
+                  rows={4}
+                  spellCheck={false}
+                  value={values[field.key] ?? ''}
+                  placeholder={field.set ? '•••••• gespeichert – leer lassen zum Behalten' : '-----BEGIN PRIVATE KEY-----'}
+                  onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
+                />
+              ) : (
+                <input
+                  id={`${p.id}-${field.key}`}
+                  type={field.secret ? 'password' : 'text'}
+                  autoComplete="off"
+                  value={values[field.key] ?? ''}
+                  placeholder={field.secret && field.set ? '•••••• gespeichert – leer lassen zum Behalten' : ''}
+                  onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
+                />
+              )}
               <span className="small muted">{field.help}</span>
               {field.secret && field.set && (
                 <button type="button" className="ghost small-btn" onClick={(e) => void save(e, [field.key])}>

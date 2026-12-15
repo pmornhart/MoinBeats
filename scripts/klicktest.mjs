@@ -2,6 +2,7 @@
 // Erwartet einen frisch gestarteten Server mit SETUP_CODE=TEST-1234.
 // Aufruf: node scripts/klicktest.mjs --url http://localhost:3101 [--shots ordner]
 import { chromium, request } from 'playwright';
+import { generateKeyPairSync } from 'node:crypto';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -152,6 +153,27 @@ await step('Spotify einrichten: Redirect-URI, Verbinden-Link, abgelaufene Anmeld
   await page.getByText('Die Anmeldung ist abgelaufen').waitFor();
   if ((await page.content()).includes('geheimes-secret')) throw new Error('Secret steht in der Seite');
   await shot(page, '04-anbieter-spotify');
+});
+
+await step('Apple Music einrichten: falscher Schlüssel abgelehnt, richtiger gespeichert, Token kommt', async () => {
+  const pem = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+  const card = page.locator('[data-provider=applemusic]');
+  await page.check('#enable-applemusic');
+  await page.fill('#applemusic-teamId', 'ABCDE12345');
+  await page.fill('#applemusic-keyId', 'KEY1234567');
+  await page.fill('#applemusic-privateKey', 'kein schlüssel');
+  await card.locator('button.primary').click();
+  await card.getByText('lässt sich nicht lesen').waitFor();
+  await page.fill('#applemusic-privateKey', pem);
+  await card.locator('button.primary').click();
+  await card.getByText('Gespeichert.').waitFor();
+  if ((await page.content()).includes('PRIVATE KEY-----\n')) throw new Error('Schlüssel steht in der Seite');
+  const token = await (await page.request.get(`${URL}/api/apple/token`)).json();
+  if (!token.token?.startsWith('ey') || token.storefront !== 'de') throw new Error(JSON.stringify(token));
+  await page.fill('#provider-test', 'https://music.apple.com/de/album/x/1440857781?i=1440857796');
+  await page.getByRole('button', { name: 'Ausprobieren' }).click();
+  const text = await page.locator('form.row.wrap p').first().textContent({ timeout: 15000 });
+  if (!/Apple lehnt den Schlüssel ab|nicht erreichbar/.test(text)) throw new Error(text);
 });
 
 let ytAdded = false;

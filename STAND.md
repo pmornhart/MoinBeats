@@ -4,14 +4,15 @@
 Selbst gehostete Webseite für Streamer: Musik aus (fast) jedem Anbieter, Song-Wünsche aus dem Twitch-/Kick-Chat, „Läuft gerade“-Overlay und ein KI-DJ, dem man per Prompt Wünsche gibt („spiel was Ruhiges“). Schwesterprojekt von Moin_Julia.
 
 ## Aktueller Stand
-- Version **0.4.0**: Spotify (PKCE-Anmeldung, Links/Suche, „Dirigent“ startet Spotify-Songs aus der gemischten Warteschlange und erkennt das Ende, Pause/Weiter/Lautstärke).
+- Version **0.5.0**: Apple Music (Developer-Token ES256 aus .p8, Katalog-Links/Suche, Abspielen mit MusicKit JS im Player-Fenster nach einmaliger Anmeldung).
+- 0.4.0: Spotify (PKCE-Anmeldung, Links/Suche, „Dirigent“ startet Spotify-Songs aus der gemischten Warteschlange und erkennt das Ende, Pause/Weiter/Lautstärke).
 - 0.3.0: YouTube/YouTube Music (Links per oEmbed ohne Schlüssel, Suche mit API-Schlüssel), Anbieter einschalten/einrichten, Such-Reihenfolge, Player spielt YouTube.
 - 0.2.0: Warteschlange mit Regeln, eigene Musik, Player-Fenster für Browser/OBS mit geheimem Link, Live-Aktualisierung (Server-Sent Events).
 - 0.1.0: Grundgerüst – Server (Fastify, SQLite in Node eingebaut), Webseite (React/Vite), Einrichtung mit Code + Passwort, Anmeldung mit Bremse gegen Passwort-Raten, Anbieter-Übersicht mit 9 Anbietern, Link-Erkennung für alle Anbieter.
-- Tests: 21 Unit/API, Klick-Test 20/20 (`scripts/klicktest.mjs`, YouTube-Schritt braucht echtes Netz).
+- Tests: 24 Unit/API, Klick-Test 21/21 (`scripts/klicktest.mjs`, YouTube-Schritt braucht echtes Netz).
 
 ## Offen / Nächste Schritte
-- Bausteine laut `FORTSCHRITT.md`, als Nächstes B5 Apple Music.
+- Bausteine laut `FORTSCHRITT.md`, als Nächstes B6 Deezer, TIDAL, SoundCloud.
 - Philip hat die Fragen zu Server-Ort, Chat-Bot und KI-Anbieter noch nicht beantwortet. Annahme bis dahin: Webseite auf Proxmox-LXC **und** Docker, eigener Chat-Bot in MoinBeats (Anbindung an Moin_Julia später zusätzlich), KI-Anbieter wählbar.
 - Philips bisheriges Tool („MrBoostLive“?) ist unbekannt – Befehlsliste von ihm erfragen und abgleichen.
 

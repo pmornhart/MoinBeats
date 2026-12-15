@@ -4,7 +4,7 @@
 
 **Die Musik-Zentrale für deinen Stream – Song-Wünsche, „Läuft gerade“ und ein KI-DJ.**
 
-![Version](https://img.shields.io/badge/version-0.4.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
+![Version](https://img.shields.io/badge/version-0.5.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
 
 ![Anbieter-Übersicht](docs/bauprotokoll/img/01-anbieter.png)
 

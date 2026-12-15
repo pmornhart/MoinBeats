@@ -10,6 +10,8 @@ export interface ProviderField {
   readonly secret: boolean;
   readonly help: string;
   readonly optional?: boolean;
+  /** Mehrzeiliges Feld (z. B. Schlüsseldatei). */
+  readonly multiline?: boolean;
 }
 
 export interface ProviderSettings {
@@ -24,6 +26,8 @@ export interface ProviderAdapter {
   /** Song anhand der ID beim Anbieter laden. Wirft ProviderError mit deutscher Meldung. */
   resolve(trackId: string, settings: ProviderSettings): Promise<Track>;
   search?(query: string, settings: ProviderSettings): Promise<Track[]>;
+  /** Eingaben vor dem Speichern prüfen; gibt eine Fehlermeldung zurück. */
+  validate?(values: Readonly<Record<string, string>>): string | undefined;
   /** Ob die Einstellungen für die Suche reichen. */
   canSearch?(settings: ProviderSettings): boolean;
 }

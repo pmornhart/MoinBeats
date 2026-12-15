@@ -8,7 +8,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 - [x] **B2 Warteschlange & Player** (0.2.0) – Wunschliste (sortieren, löschen, sperren), Player-Seite im Browser/OBS, eigene MP3s
 - [x] **B3 YouTube / YouTube Music** (0.3.0) – Suche (API-Schlüssel), Links, Abspielen im Player
 - [x] **B4 Spotify** (0.4.0) – Verbinden (PKCE), Läuft gerade, Warteschlange, Steuerung
-- [ ] **B5 Apple Music** – Developer-Token aus .p8, Anmeldung mit MusicKit, Abspielen im Player, Suche
+- [x] **B5 Apple Music** (0.5.0) – Developer-Token aus .p8, Anmeldung mit MusicKit, Abspielen im Player, Suche
 - [ ] **B6 Deezer, TIDAL, SoundCloud** – Suche/Links und Abspielen
 - [ ] **B7 Chat-Bot Twitch & Kick** – Bot-Konto verbinden, alle Befehle (siehe unten), Rechte, Abklingzeit, Limits
 - [ ] **B8 Desktop-Helfer für Windows** – liest jeden Player am PC (Apple-Music-App, Amazon Music, VLC …), Steuerung

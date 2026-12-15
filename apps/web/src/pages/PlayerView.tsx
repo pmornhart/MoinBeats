@@ -3,6 +3,7 @@ import { trackLabel, type QueueItem } from '@moinbeats/core';
 import { api, quiet } from '../api.ts';
 import { useLive, type PlayerCommand } from '../live.ts';
 import { YT_ENDED, YT_PAUSED, loadYouTubeApi, type YtPlayer } from '../engines/youtube.ts';
+import { MK_COMPLETED, MK_ENDED, MK_PAUSED, getMusicKit, type MusicKitInstance } from '../engines/musickit.ts';
 
 const REPORT_MS = 5000;
 const PERCENT = 100;
@@ -19,7 +20,7 @@ interface Engine {
   positionMs(): number;
 }
 
-const PLAYABLE = new Set(['local', 'youtube']);
+const PLAYABLE = new Set(['local', 'youtube', 'applemusic']);
 /** Läuft in einer anderen App (der Server steuert sie), das Fenster zeigt nur an. */
 const REMOTE = new Set(['spotify']);
 
@@ -32,6 +33,8 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
   const ytBox = useRef<HTMLDivElement>(null);
   const yt = useRef<YtPlayer | null>(null);
   const ytCreating = useRef(false);
+  const apple = useRef<MusicKitInstance | null>(null);
+  const [appleLogin, setAppleLogin] = useState(false);
   const engine = useRef<Engine | null>(null);
   const volume = useRef(DEFAULT_VOLUME);
   const [started, setStarted] = useState(false);
@@ -84,6 +87,8 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
     setError('');
     audio.current?.pause();
     yt.current?.pauseVideo();
+    apple.current?.stop();
+    setAppleLogin(false);
     engine.current = null;
     if (!current) return undefined;
     const id = current.id;
@@ -95,6 +100,10 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
     }
     if (current.provider === 'youtube') {
       void startYouTube(current.trackId, id);
+      return undefined;
+    }
+    if (current.provider === 'applemusic') {
+      void startApple(current.trackId, id);
       return undefined;
     }
     startAudio(`${current.url}?${q}`);
@@ -124,6 +133,56 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
       }
     };
     void play();
+  };
+
+  const skipLater = (itemId: number, message: string): void => {
+    setError(`${message} – wird übersprungen.`);
+    setTimeout(() => void finish(itemId, true), SKIP_UNPLAYABLE_MS);
+  };
+
+  const startApple = async (songId: string, itemId: number): Promise<void> => {
+    try {
+      const firstTime = apple.current === null;
+      const mk = await getMusicKit(`/api/play/apple-token?${q}`);
+      apple.current = mk;
+      if (firstTime) {
+        mk.addEventListener('playbackStateDidChange', ({ state }) => {
+          const now = currentRef.current;
+          if ((state === MK_ENDED || state === MK_COMPLETED) && now?.provider === 'applemusic') void finish(now.id, false);
+          void report();
+        });
+      }
+      if (currentRef.current?.id !== itemId) return;
+      if (!mk.isAuthorized) {
+        setAppleLogin(true);
+        return;
+      }
+      await mk.setQueue({ song: songId });
+      mk.volume = volume.current / PERCENT;
+      await mk.play();
+      engine.current = {
+        play: () => void quiet(mk.play()),
+        pause: () => mk.pause(),
+        setVolume: (value) => {
+          mk.volume = value / PERCENT;
+        },
+        paused: () => mk.playbackState === MK_PAUSED,
+        positionMs: () => Math.round(mk.currentPlaybackTime * MS_PER_SECOND),
+      };
+    } catch (err) {
+      skipLater(itemId, `Apple Music: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const appleSignIn = async (): Promise<void> => {
+    const now = currentRef.current;
+    try {
+      await apple.current?.authorize();
+      setAppleLogin(false);
+      if (now?.provider === 'applemusic') await startApple(now.trackId, now.id);
+    } catch {
+      setError('Die Anmeldung bei Apple Music hat nicht geklappt. Bitte nochmal versuchen.');
+    }
   };
 
   const startYouTube = async (videoId: string, itemId: number): Promise<void> => {
@@ -209,6 +268,14 @@ export function PlayerView({ playerKey }: { readonly playerKey: string }): React
           {current && <p className="artist">{current.artist}</p>}
           {current?.requestedBy && <p className="muted">gewünscht von {current.requestedBy.name}</p>}
           {current && REMOTE.has(current.provider) && <p className="muted small">🎧 Läuft in deiner Spotify-App</p>}
+          {appleLogin && (
+            <div className="apple-login">
+              <p>Für Apple Music einmal in diesem Fenster anmelden (in OBS: Rechtsklick → „Interagieren“).</p>
+              <button className="primary" onClick={() => void appleSignIn()}>
+                🍎 Mit Apple Music anmelden
+              </button>
+            </div>
+          )}
           {error && <p className="error">{error}</p>}
           {next && <p className="muted small">Als Nächstes: {trackLabel(next)}</p>}
         </div>

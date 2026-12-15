@@ -73,6 +73,8 @@ export class ProviderRegistry {
         return [field.key, keepOld ? (old[field.key] ?? '') : raw];
       }),
     );
+    const problem = adapter.validate?.(next);
+    if (problem) throw new ProviderError(problem);
     setJsonSetting(this.db, settingsKey(id), { enabled, values: next });
   }
 

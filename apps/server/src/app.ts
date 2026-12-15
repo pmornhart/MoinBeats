@@ -14,6 +14,7 @@ import { ProviderRegistry, localAdapter } from './providers/registry.ts';
 import { youtubeAdapter } from './providers/youtube.ts';
 import { SpotifyClient, spotifyAdapter } from './providers/spotify.ts';
 import { SpotifyConductor } from './spotify-conductor.ts';
+import { AppleMusicClient, appleAdapter } from './providers/apple.ts';
 import { spotifyRoutes } from './routes/spotify.ts';
 import type { FetchFn } from './providers/types.ts';
 import {
@@ -90,7 +91,13 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   // Spotify braucht seine eigenen Einstellungen; die Registry gibt es erst danach, darum über eine Funktion.
   const spotifySettings = (): ReturnType<ProviderRegistry['settings']> => providers.settings('spotify');
   const spotify = new SpotifyClient(db, spotifySettings, options.fetchFn);
-  const providers: ProviderRegistry = new ProviderRegistry(db, [localAdapter(library), youtubeAdapter(options.fetchFn), spotifyAdapter(spotify)]);
+  const apple = new AppleMusicClient(() => providers.settings('applemusic'), options.fetchFn);
+  const providers: ProviderRegistry = new ProviderRegistry(db, [
+    localAdapter(library),
+    youtubeAdapter(options.fetchFn),
+    spotifyAdapter(spotify),
+    appleAdapter(apple),
+  ]);
   const conductor = new SpotifyConductor(queue, spotify, player);
   if (options.background) conductor.start();
   app.addHook('onClose', async () => conductor.stop());
@@ -182,6 +189,16 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
 
   await providerRoutes(app, providers);
   await spotifyRoutes(app, { client: spotify, conductor, publicUrl: options.publicUrl });
+  /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
+  const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      return { token: apple.developerToken(), storefront: apple.storefront(), version: options.version };
+    } catch (err) {
+      return reply.code(HTTP_BAD_REQUEST).send({ error: err instanceof Error ? err.message : 'Apple Music ist nicht eingerichtet.' });
+    }
+  };
+  app.get('/api/apple/token', appleToken);
+  app.get('/api/play/apple-token', appleToken);
   await musicRoutes(app, { queue, library, player, providers });
 
   if (options.webDir && existsSync(join(options.webDir, 'index.html'))) {

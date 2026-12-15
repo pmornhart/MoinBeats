@@ -121,3 +121,7 @@ a.button.primary { background: linear-gradient(90deg, var(--accent), var(--accen
 a.button.disabled { opacity: 0.5; cursor: not-allowed; align-self: flex-start; }
 a { color: var(--accent); }
 .sidebar a { color: var(--muted); }
+
+/* B5: Apple Music */
+.apple-login { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 12px 0; }
+textarea { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; }

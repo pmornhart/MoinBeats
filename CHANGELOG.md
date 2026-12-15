@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.5.0 – 15.12.2026
+- Apple Music: Team-ID, Key-ID und .p8-Schlüssel eintragen (werden geprüft), Links und Suche im Apple-Katalog (Land wählbar).
+- Der Player spielt Apple-Music-Songs mit deinem Abo ab (MusicKit). Beim ersten Mal im Player-Fenster einmal anmelden.
+- Anstößige Songs werden bei Apple Music erkannt (für die Regel „anstößige Songs sperren“).
+
 ## 0.4.0 – 15.12.2026
 - Spotify: mit dem eigenen Konto verbinden (sichere Anmeldung mit PKCE), Links und Suche als Wünsche.
 - Spotify-Songs laufen in deiner Spotify-App; MoinBeats startet sie aus der Warteschlange, merkt das Ende und macht mit dem nächsten Wunsch weiter – auch gemischt mit YouTube und eigenen Dateien.
