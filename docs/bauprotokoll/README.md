@@ -9,3 +9,4 @@
 | 05 | 15.12.2026 | [Apple Music](05-apple-music.md) | 0.5.0 |
 | 06 | 15.12.2026 | [Deezer, TIDAL, SoundCloud](06-deezer-tidal-soundcloud.md) | 0.6.0 |
 | 07 | 15.12.2026 | [Chat-Bot Twitch & Kick](07-chat-bot.md) | 0.7.0 |
+| 08 | 15.12.2026 | [Player am PC (Windows-Helfer)](08-desktop-helfer.md) | 0.8.0 |

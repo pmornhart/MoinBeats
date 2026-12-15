@@ -14,6 +14,7 @@ import { getJsonSetting, setJsonSetting, type Db } from '../db.ts';
 import type { QueueService } from '../queue.ts';
 import { clampVolume, type PlayerHub } from '../player.ts';
 import type { ProviderRegistry } from '../providers/registry.ts';
+import type { DesktopHub } from '../desktop.ts';
 
 /** Eine Chat-Nachricht, egal ob von Twitch, Kick oder aus dem Test-Feld im Dashboard. */
 export interface ChatMessage {
@@ -46,8 +47,10 @@ export class ChatCommandService {
   private readonly queue: QueueService;
   private readonly providers: ProviderRegistry;
   private readonly player: PlayerHub;
+  private readonly desktop: DesktopHub | undefined;
 
-  constructor(db: Db, queue: QueueService, providers: ProviderRegistry, player: PlayerHub) {
+  constructor(db: Db, queue: QueueService, providers: ProviderRegistry, player: PlayerHub, desktop?: DesktopHub) {
+    this.desktop = desktop;
     this.db = db;
     this.queue = queue;
     this.providers = providers;
@@ -81,6 +84,8 @@ export class ChatCommandService {
       sr: () => this.request(args, message, settings),
       song: () => {
         const current = this.queue.current();
+        const pc = this.desktop?.nowPlaying();
+        if (!current && pc) return `🎵 Gerade läuft (${pc.appName}): ${pc.title}${pc.artist ? ` – ${pc.artist}` : ''}`;
         if (!current) return 'Gerade läuft nichts.';
         return `🎵 Gerade läuft: ${trackLabel(current)}${by(current)}${current.url?.startsWith('http') ? ` ${current.url}` : ''}`;
       },
@@ -107,16 +112,22 @@ export class ChatCommandService {
       voteskip: () => this.voteskip(message, settings),
       skip: () => {
         const skipped = this.queue.current();
+        if (!skipped && this.desktop?.online()) {
+          this.desktop.command('next');
+          return '⏭️ Nächster Song am PC.';
+        }
         if (!skipped) return 'Gerade läuft nichts.';
         this.queue.next('skipped');
         return `⏭️ „${trackLabel(skipped)}“ übersprungen.`;
       },
       pause: () => {
         this.player.command({ type: 'pause' });
+        if (this.desktop?.online()) this.desktop.command('pause');
         return '⏸️ Musik angehalten.';
       },
       play: () => {
         this.player.command({ type: 'play' });
+        if (this.desktop?.online() && !this.queue.current()) this.desktop.command('play');
         return '▶️ Musik läuft weiter.';
       },
       volume: () => {

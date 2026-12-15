@@ -4,6 +4,7 @@ import type { QueueService } from '../queue.ts';
 import type { PlayerHub } from '../player.ts';
 import type { ProviderRegistry } from '../providers/registry.ts';
 import type { FetchFn } from '../providers/types.ts';
+import type { DesktopHub } from '../desktop.ts';
 import { ChatCommandService, type ChatMessage } from './commands.ts';
 import { KickChat } from './kick.ts';
 import { TwitchChat } from './twitch.ts';
@@ -26,8 +27,8 @@ export class ChatHub {
   readonly kick: KickChat;
   readonly log: ChatLogEntry[] = [];
 
-  constructor(db: Db, queue: QueueService, providers: ProviderRegistry, player: PlayerHub, fetchFn: FetchFn = fetch) {
-    this.commands = new ChatCommandService(db, queue, providers, player);
+  constructor(db: Db, queue: QueueService, providers: ProviderRegistry, player: PlayerHub, desktop: DesktopHub | undefined, fetchFn: FetchFn = fetch) {
+    this.commands = new ChatCommandService(db, queue, providers, player, desktop);
     this.twitch = new TwitchChat(db, (message) => void this.receive(message), fetchFn);
     this.kick = new KickChat(db, (message) => void this.receive(message), fetchFn);
   }

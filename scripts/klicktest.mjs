@@ -308,6 +308,28 @@ await step('Eigener Befehlsname und Twitch einrichten (Secret bleibt geheim, Ver
   if (hook.status() !== 400) throw new Error(`Kick-Webhook ohne Signatur gab ${hook.status()}`);
 });
 
+await step('Player am PC: Helfer-Download, Meldung vom Helfer, Befehl, !song im Chat', async () => {
+  await page.click('.sidebar >> text=Player');
+  await page.locator('#desktop-box').getByText('Helfer nicht gestartet').waitFor();
+  const download = await page.request.get(`${URL}/api/desktop/helper.cmd`);
+  const body = await download.text();
+  if (!body.startsWith('@echo off\r\n') || !body.includes('/api/play/desktop')) throw new Error('Helfer-Datei falsch');
+  const key = body.match(/\$MoinKey = '([^']+)'/)?.[1];
+  if (!key) throw new Error('kein Schlüssel in der Helfer-Datei');
+  const report = (data) => page.request.post(`${URL}/api/play/desktop?key=${key}`, { data });
+  await report({ app: 'AppleInc.AppleMusicWin_x!App', title: 'Bürolied', artist: 'Die Ärzte', playing: true, positionMs: 61000, durationMs: 200000 });
+  await page.locator('#desktop-box').getByText('Helfer verbunden').waitFor();
+  await page.locator('#desktop-box').getByText('Bürolied').waitFor();
+  await page.locator('#desktop-box').getByLabel('Weiter').click();
+  const answer = await (await report({ app: 'AppleInc.AppleMusicWin_x!App', title: 'Bürolied', artist: 'Die Ärzte', playing: true })).json();
+  if (answer.commands?.[0] !== 'next') throw new Error(`Befehl nicht angekommen: ${JSON.stringify(answer)}`);
+  await shot(page, '08-player-am-pc');
+  await page.click('.sidebar >> text=Chat & Befehle');
+  await page.fill('#test-text', '!song');
+  await page.click('#test-chat + form button');
+  await page.locator('#test-chat p', { hasText: 'Gerade läuft (Apple Music): Bürolied – Die Ärzte' }).waitFor();
+});
+
 await step('Unterseite neu laden bleibt auf der Seite', async () => {
   await page.goto(`${URL}/wuensche`);
   await page.getByText('Regeln für Wünsche').waitFor();

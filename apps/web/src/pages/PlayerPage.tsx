@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { formatDuration, trackLabel } from '@moinbeats/core';
+import { DesktopBox } from './DesktopBox.tsx';
 import { api } from '../api.ts';
 import { useLive } from '../live.ts';
 
@@ -202,6 +203,7 @@ export function PlayerPage(): ReactElement {
           ))}
         </ol>
       </section>
+      <DesktopBox />
     </>
   );
 }

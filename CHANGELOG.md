@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.0 – 15.12.2026
+- Neu: **Player am PC** (Windows). Der MoinBeats-Helfer liest, was in der Apple-Music-App, bei Amazon Music, Spotify, VLC, im Browser oder in jedem anderen Player läuft, und steuert ihn (Zurück, Play/Pause, Weiter).
+- Der Helfer ist eine einzige Datei zum Doppelklicken (Player → „MoinBeats-Helfer.cmd herunterladen“). Adresse und Schlüssel sind schon eingetragen, nichts zu installieren.
+- Im Chat: `!song` nennt den Song vom PC, wenn die Warteschlange leer ist; `!skip`, `!pause` und `!play` steuern dann den PC-Player.
+
 ## 0.7.0 – 15.12.2026
 - Neue Seite „Chat & Befehle“: Twitch und Kick verbinden (eigene App, sichere Anmeldung), der Bot liest den Chat und antwortet.
 - 15 Befehle: !sr, !song, !queue, !wrongsong, !mysong, !lastsong, !voteskip, !skip, !pause, !play, !volume, !srclear, !sron, !sroff, !dj – mit den bekannten Zweitnamen (!songrequest, !currentsong, !songlist, !removesong …).

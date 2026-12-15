@@ -19,6 +19,8 @@ import { deezerAdapter, soundcloudAdapter, tidalAdapter } from './providers/web-
 import { spotifyRoutes } from './routes/spotify.ts';
 import { chatRoutes } from './routes/chat.ts';
 import { ChatHub } from './chat/hub.ts';
+import { DesktopHub } from './desktop.ts';
+import { desktopRoutes } from './routes/desktop.ts';
 import type { FetchFn } from './providers/types.ts';
 import {
   LoginLimiter,
@@ -83,6 +85,7 @@ export interface MoinBeatsApp {
   readonly spotify: SpotifyClient;
   readonly conductor: SpotifyConductor;
   readonly chat: ChatHub;
+  readonly desktop: DesktopHub;
 }
 
 export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
@@ -107,7 +110,8 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   ]);
   const conductor = new SpotifyConductor(queue, spotify, player);
   if (options.background) conductor.start();
-  const chat = new ChatHub(db, queue, providers, player, options.fetchFn);
+  const desktop = new DesktopHub();
+  const chat = new ChatHub(db, queue, providers, player, desktop, options.fetchFn);
   if (options.background) chat.start();
   app.addHook('onClose', async () => {
     conductor.stop();
@@ -202,6 +206,7 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   await providerRoutes(app, providers);
   await spotifyRoutes(app, { client: spotify, conductor, publicUrl: options.publicUrl });
   await chatRoutes(app, { hub: chat, publicUrl: options.publicUrl });
+  await desktopRoutes(app, { desktop, player });
   /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
   const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
@@ -223,5 +228,5 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
     });
   }
 
-  return { app, queue, library, player, providers, spotify, conductor, chat };
+  return { app, queue, library, player, providers, spotify, conductor, chat, desktop };
 }
