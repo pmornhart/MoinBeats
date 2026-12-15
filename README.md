@@ -4,7 +4,7 @@
 
 **Die Musik-Zentrale für deinen Stream – Song-Wünsche, „Läuft gerade“ und ein KI-DJ.**
 
-![Version](https://img.shields.io/badge/version-0.10.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
+![Version](https://img.shields.io/badge/version-0.11.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
 
 ![Anbieter-Übersicht](docs/bauprotokoll/img/01-anbieter.png)
 
@@ -22,6 +22,44 @@
 
 > 🚧 MoinBeats wird gerade gebaut. Was schon geht, steht in [FORTSCHRITT.md](FORTSCHRITT.md).
 
+## 📦 Installation
+
+### Proxmox (empfohlen) – ein Befehl in der Proxmox-Shell
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmornhart/MoinBeats/main/proxmox/moinbeats.sh)"
+```
+
+Legt einen Debian-Container an, installiert MoinBeats als Dienst und zeigt am Ende Adresse und Einrichtungs-Code.
+
+| | Standard |
+|---|---|
+| CPU / RAM / Festplatte | 2 Kerne · 2048 MB · 8 GB |
+| System | Debian 13 (LXC, unprivilegiert) |
+| Port | **3100** → `http://<IP>:3100` |
+| Programm / Daten | `/opt/moinbeats` · `/opt/moinbeats/data` |
+
+Alles Weitere: [docs/proxmox-quickstart.md](docs/proxmox-quickstart.md)
+
+### Docker
+
+```bash
+git clone https://github.com/pmornhart/MoinBeats.git && cd MoinBeats
+docker compose up -d --build
+docker compose logs moinbeats   # zeigt den Einrichtungs-Code
+```
+
+### Anderer Linux-Server (Debian/Ubuntu)
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmornhart/MoinBeats/main/install.sh)"
+```
+
+## 🔄 Update
+
+- **Proxmox/Linux:** im Dashboard unter *Einstellungen → Update* auf den Knopf drücken – oder im Container `update` eingeben. Vorher wird gesichert; startet die neue Version nicht, geht es automatisch zurück zur alten.
+- **Docker:** `git pull && docker compose up -d --build`
+
 ## 🚀 Starten (Entwicklung)
 
 ```bash
@@ -32,8 +70,6 @@ pnpm start             # http://localhost:3100
 ```
 
 Beim ersten Start steht der **Einrichtungs-Code** im Log. Damit legst du auf der Webseite dein Passwort fest.
-
-Proxmox-Einzeiler, Docker und Update-Befehl folgen in Baustein B11.
 
 ## 🧪 Tests
 

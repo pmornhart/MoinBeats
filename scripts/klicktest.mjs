@@ -394,6 +394,23 @@ await step('Overlays: Vorschau, Aussehen speichern, Links für OBS, Läuft gerad
   await obs.close();
 });
 
+await step('Update: neue Version erkannt, Knopf stößt das Update an (Server mit MB_INSTALL=lxc und MB_VERSION_URL auf :3198)', async () => {
+  const { createServer } = await import('node:http');
+  const github = createServer((req, res) => res.end('99.0.0\n'));
+  await new Promise((resolve) => github.listen(3198, '127.0.0.1', resolve));
+  try {
+    await page.click('.sidebar >> text=Einstellungen');
+    await page.locator('#update-box').getByText('Jetzt nach Updates suchen').click();
+    await page.locator('#update-start', { hasText: 'Auf 99.0.0 aktualisieren' }).click();
+    await page.locator('#update-box').getByText('Update läuft').waitFor();
+    const status = await (await page.request.get(`${URL}/api/system`)).json();
+    if (!status.requested) throw new Error('Update wurde nicht angefordert');
+    await shot(page, '11-update');
+  } finally {
+    github.close();
+  }
+});
+
 await step('Unterseite neu laden bleibt auf der Seite', async () => {
   await page.goto(`${URL}/wuensche`);
   await page.getByText('Regeln für Wünsche').waitFor();

@@ -14,7 +14,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 - [x] **B8 Desktop-Helfer für Windows** (0.8.0) – .cmd zum Doppelklicken (PowerShell + Windows-Mediensteuerung), „Läuft gerade“ und Steuerung für jeden Player am PC, auch per Chat
 - [x] **B9 KI-DJ** (0.9.0) – Seite „KI-DJ“ und `!dj` im Chat; Claude (offizielles SDK) oder OpenAI-kompatibel (OpenAI, Gemini, Groq, OpenRouter, Ollama)
 - [x] **B10 Overlays** (0.10.0) – Läuft gerade, Als Nächstes, Wunsch-Hinweis für OBS; 4 Stile, Live-Vorschau
-- [ ] **B11 Installation & Update** – Proxmox-Einzeiler (LXC), Docker, `update`-Befehl, Update-Knopf
+- [x] **B11 Installation & Update** (0.11.0) – Proxmox-Einzeiler (LXC), install.sh, Docker, Update-Knopf mit Sicherung und Rückfall
 - [ ] **B12 Anbindung an Moin_Julia** und Gesamttest
 
 ## Geplante Chat-Befehle

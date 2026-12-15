@@ -12,3 +12,4 @@
 | 08 | 15.12.2026 | [Player am PC (Windows-Helfer)](08-desktop-helfer.md) | 0.8.0 |
 | 09 | 15.12.2026 | [KI-DJ](09-ki-dj.md) | 0.9.0 |
 | 10 | 15.12.2026 | [Overlays](10-overlays.md) | 0.10.0 |
+| 11 | 15.12.2026 | [Installation & Update](11-installation-update.md) | 0.11.0 |

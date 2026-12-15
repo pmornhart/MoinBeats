@@ -198,3 +198,5 @@ html.overlay-page, html.overlay-page body { background: transparent !important; 
 .ov-hint { font-size: 24px; font-weight: 700; text-align: center; }
 .ov-hint.closed { border-left-color: #888; opacity: 0.85; }
 .ov-error { color: #fff; background: #b00020; padding: 8px 12px; border-radius: 8px; font-family: system-ui, sans-serif; display: inline-block; }
+.update-log { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+#update-box { margin-top: 16px; }

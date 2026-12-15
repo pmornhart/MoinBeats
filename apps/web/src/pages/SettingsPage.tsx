@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { api } from '../api.ts';
+import { UpdateBox } from './UpdateBox.tsx';
 
 export function SettingsPage(): ReactElement {
   const [current, setCurrent] = useState('');
@@ -38,6 +39,7 @@ export function SettingsPage(): ReactElement {
         {error && <p className="error">{error}</p>}
         <button className="primary">Speichern</button>
       </form>
+      <UpdateBox />
     </>
   );
 }

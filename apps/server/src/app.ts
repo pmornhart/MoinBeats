@@ -3,7 +3,7 @@ import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import multipart from '@fastify/multipart';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { Db } from './db.ts';
 import { LibraryService } from './library.ts';
 import { PlayerHub } from './player.ts';
@@ -23,6 +23,8 @@ import { DesktopHub } from './desktop.ts';
 import { desktopRoutes } from './routes/desktop.ts';
 import { OverlayService } from './overlay.ts';
 import { overlayRoutes } from './routes/overlay.ts';
+import { SystemService } from './system.ts';
+import { systemRoutes } from './routes/system.ts';
 import { DjService } from './dj.ts';
 import { djRoutes } from './routes/dj.ts';
 import type { FetchFn } from './providers/types.ts';
@@ -56,6 +58,12 @@ export interface AppOptions {
   readonly fetchFn?: FetchFn;
   /** Cookie nur über HTTPS senden. */
   readonly secureCookies?: boolean;
+  /** Datenordner (Update-Protokoll, Update-Anforderung). Standard: Elternordner von musicDir. */
+  readonly dataDir?: string;
+  /** Installationsart aus MB_INSTALL (lxc, docker) – schaltet den Update-Knopf frei. */
+  readonly install?: string;
+  /** Für Tests: woher die neueste Versionsnummer kommt. */
+  readonly versionUrl?: string;
 }
 
 export const SESSION_COOKIE = 'mb_session';
@@ -217,6 +225,14 @@ export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   await desktopRoutes(app, { desktop, player });
   await djRoutes(app, { dj });
   await overlayRoutes(app, { overlay });
+  const system = new SystemService({
+    version: options.version,
+    dataDir: options.dataDir ?? dirname(options.musicDir),
+    install: options.install,
+    versionUrl: options.versionUrl,
+    fetchFn: options.fetchFn,
+  });
+  await systemRoutes(app, { system });
   /** Developer-Token für MusicKit im Browser (Dashboard und Player-Fenster). */
   const appleToken = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {

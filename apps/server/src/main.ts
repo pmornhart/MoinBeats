@@ -34,6 +34,9 @@ const { app } = await buildApp({
   publicUrl,
   background: true,
   secureCookies: publicUrl.startsWith('https://'),
+  dataDir,
+  install: process.env.MB_INSTALL,
+  versionUrl: process.env.MB_VERSION_URL || undefined,
 });
 
 await app.listen({ port, host: '0.0.0.0' });

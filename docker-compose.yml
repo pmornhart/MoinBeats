@@ -1,0 +1,21 @@
+# MoinBeats mit Docker Compose
+#   Starten:  docker compose up -d --build
+#   Update:   git pull && docker compose up -d --build
+#   Code für die Einrichtung: docker compose logs moinbeats
+services:
+  moinbeats:
+    build: .
+    image: moinbeats:local
+    container_name: moinbeats
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3100}:3100"
+    environment:
+      # Öffentliche Adresse ohne / am Ende, z. B. https://musik.deine-domain.de
+      PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:3100}
+      SETUP_CODE: ${SETUP_CODE:-}
+    volumes:
+      - moinbeats-data:/data
+
+volumes:
+  moinbeats-data:

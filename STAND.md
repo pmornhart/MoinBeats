@@ -4,7 +4,8 @@
 Selbst gehostete Webseite für Streamer: Musik aus (fast) jedem Anbieter, Song-Wünsche aus dem Twitch-/Kick-Chat, „Läuft gerade“-Overlay und ein KI-DJ, dem man per Prompt Wünsche gibt („spiel was Ruhiges“). Schwesterprojekt von Moin_Julia.
 
 ## Aktueller Stand
-- Version **0.10.0**: Overlays für OBS (`/overlay?typ=laeuft|warteschlange|hinweis&key=<Player-Schlüssel>`, Daten von `/api/play/overlay`, alle 1,5 s abgefragt). Logik in `packages/core/src/overlay.ts` (Einstellungen, „was läuft“: erst Warteschlange, dann Helfer am PC), Server `apps/server/src/overlay.ts`, Einstellungen `overlay.settings`. Seite „Overlays“ mit Live-Vorschau (`&demo=1` zeigt Beispiel-Daten).
+- Version **0.11.0**: Installation & Update. `proxmox/moinbeats.sh` (Host: legt LXC an, holt `install.sh`), `install.sh` (Debian/Ubuntu: Node 24 von NodeSource, Code nach `/opt/moinbeats`, Dienst `moinbeats` als Benutzer `moinbeats`, `.env` mit `MB_INSTALL=lxc`), `update.sh` → `/usr/bin/update` (Sicherung nach `data/backups`, Bau, Healthcheck, Rückfall). Update-Knopf: Server legt `data/.update-request` an, `moinbeats-update.path` startet `moinbeats-update.service` als root (kein sudo). Docker: `Dockerfile` + `docker-compose.yml` (Volume `/data`, `MB_INSTALL=docker`). Versionsprüfung gegen `VERSION` auf GitHub (`apps/server/src/system.ts`).
+- 0.10.0: Overlays für OBS (`/overlay?typ=laeuft|warteschlange|hinweis&key=<Player-Schlüssel>`, Daten von `/api/play/overlay`, alle 1,5 s abgefragt). Logik in `packages/core/src/overlay.ts` (Einstellungen, „was läuft“: erst Warteschlange, dann Helfer am PC), Server `apps/server/src/overlay.ts`, Einstellungen `overlay.settings`. Seite „Overlays“ mit Live-Vorschau (`&demo=1` zeigt Beispiel-Daten).
 - 0.9.0: KI-DJ (`apps/server/src/dj.ts`): Wunsch → KI-Songliste (JSON) → Suche über die Anbieter → Warteschlange (Quelle „dj“). Claude über `@anthropic-ai/sdk` (Standard `claude-opus-5-5`, effort low, JSON-Schema, Server-Fallback `fallbacks: "default"`), sonst OpenAI-kompatibles `/chat/completions`. `!dj` im Chat.
 - 0.8.0: Desktop-Helfer für Windows (`desktop/MoinBeats-Helfer.ps1`, Download als .cmd mit eingetragener Adresse und Player-Schlüssel). Liest über SMTC, was am PC läuft, meldet es an `/api/play/desktop` und holt sich Befehle ab; `!song`, `!skip`, `!pause` und `!play` nutzen ihn, wenn die Warteschlange leer ist.
 - 0.7.0: Chat-Bot – Twitch (OAuth, EventSub per WebSocket, Antworten über Helix), Kick (OAuth mit PKCE, Webhook mit RSA-Signaturprüfung, Antworten über /public/v1/chat), 15 Befehle mit Rechten, eigenen Namen, Wartezeit und Test-Chat im Dashboard.
@@ -14,16 +15,16 @@ Selbst gehostete Webseite für Streamer: Musik aus (fast) jedem Anbieter, Song-W
 - 0.3.0: YouTube/YouTube Music (Links per oEmbed ohne Schlüssel, Suche mit API-Schlüssel), Anbieter einschalten/einrichten, Such-Reihenfolge, Player spielt YouTube.
 - 0.2.0: Warteschlange mit Regeln, eigene Musik, Player-Fenster für Browser/OBS mit geheimem Link, Live-Aktualisierung (Server-Sent Events).
 - 0.1.0: Grundgerüst – Server (Fastify, SQLite in Node eingebaut), Webseite (React/Vite), Einrichtung mit Code + Passwort, Anmeldung mit Bremse gegen Passwort-Raten, Anbieter-Übersicht mit 9 Anbietern, Link-Erkennung für alle Anbieter.
-- Tests: 46 Unit/API, Klick-Test 27/27 (Helfer-Schleife zusätzlich mit PowerShell 7 unter Linux gegen den echten Server geprüft, Windows-Teil simuliert) (`scripts/klicktest.mjs`, YouTube-/Deezer-/SoundCloud-Schritte brauchen echtes Netz).
+- Tests: 49 Unit/API, Klick-Test 28/28; install.sh echt in Debian 13 (Docker) getestet, update.sh mit Update und Rückfall, Docker-Image gebaut und gestartet, Proxmox-Skript mit nachgestellten pct/pveam-Befehlen (Helfer-Schleife zusätzlich mit PowerShell 7 unter Linux gegen den echten Server geprüft, Windows-Teil simuliert) (`scripts/klicktest.mjs`, YouTube-/Deezer-/SoundCloud-Schritte brauchen echtes Netz).
 
 ## Offen / Nächste Schritte
-- Bausteine laut `FORTSCHRITT.md`, als Nächstes B11 Installation & Update (Proxmox-Einzeiler, Docker, Update-Knopf).
+- Bausteine laut `FORTSCHRITT.md`, als Nächstes B12 Anbindung an Moin_Julia und Gesamttest.
 - Philip hat die Fragen zu Server-Ort, Chat-Bot und KI-Anbieter noch nicht beantwortet. Annahme bis dahin: Webseite auf Proxmox-LXC **und** Docker, eigener Chat-Bot in MoinBeats (Anbindung an Moin_Julia später zusätzlich), KI-Anbieter wählbar.
 - Philips bisheriges Tool („MrBoostLive“?) ist unbekannt – Befehlsliste von ihm erfragen und abgleichen.
 
 ## Wichtige Infos
 - Start: `pnpm install && pnpm build && pnpm start` (Port 3100, `.env` siehe `.env.example`). Beim ersten Start steht der Einrichtungs-Code im Log.
-- Tests: `pnpm test` · Typen: `pnpm typecheck` · Klick-Test: Server frisch mit `SETUP_CODE=TEST-1234` starten, dann `node scripts/klicktest.mjs --url http://localhost:3101` (Cloud: `PLAYWRIGHT_BROWSERS_PATH` auf die vorhandenen Browser setzen).
+- Tests: `pnpm test` · Typen: `pnpm typecheck` · Klick-Test: Server frisch mit `SETUP_CODE=TEST-1234 MB_INSTALL=lxc MB_VERSION_URL=http://127.0.0.1:3198/VERSION` starten, dann `node scripts/klicktest.mjs --url http://localhost:3101` (Cloud: `PLAYWRIGHT_BROWSERS_PATH` auf die vorhandenen Browser setzen).
 - Fortschrittsseite (nach jedem Baustein aktualisieren): https://claude.ai/artifact/2u5sw1KHxmZQXr62d2BgCf
 - Anbieter auf dem Server: `apps/server/src/providers/` (Schnittstelle `ProviderAdapter`, `ProviderRegistry` mit Einstellungen `provider.<id>` in der Datenbank). Neuer Anbieter = Adapter schreiben + in `app.ts` eintragen + Abspielart im `PlayerView`.
 - Aufbau: `packages/core` (Anbieter, Links, Befehle – reine Logik), `apps/server` (API), `apps/web` (Webseite).

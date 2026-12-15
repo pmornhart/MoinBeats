@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.11.0 – 15.12.2026
+- Neu: **Proxmox-Einzeiler** – ein Befehl in der Proxmox-Shell legt einen Debian-Container an und installiert MoinBeats als Dienst (Standard oder alles selbst einstellen, feste IP, VLAN …). Am Ende stehen Adresse und Einrichtungs-Code da.
+- Neu: **Docker** (`docker compose up -d --build`), Daten im Volume.
+- Neu: **Installation auf jedem Debian/Ubuntu-Server** mit `install.sh`.
+- Neu: **Update** per Knopf im Dashboard (Einstellungen → Update) oder mit `update` im Container. Vorher wird gesichert (Datenbank, Einstellungen); startet die neue Version nicht, geht es automatisch zurück zur alten. Das Dashboard zeigt, ob es eine neue Version gibt, und das Protokoll.
+- Anleitung: `docs/proxmox-quickstart.md`.
+
 ## 0.10.0 – 15.12.2026
 - Neu: **Overlays für OBS** (Seite „Overlays“): „Läuft gerade“ mit Cover, Wünscher und Fortschrittsbalken, „Als Nächstes“ mit den nächsten Wünschen und ein Wunsch-Hinweis („Wünsch dir einen Song: !sr …“ bzw. „Wünsche geschlossen“).
 - Durchsichtiger Hintergrund, Link als Browserquelle einfügen, fertig. Änderungen am Aussehen kommen ohne Neuladen in OBS an.
