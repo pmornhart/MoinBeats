@@ -68,3 +68,39 @@ button:disabled { opacity: 0.6; cursor: wait; }
   .sidebar .spacer { display: none; }
   .content { padding: 16px; }
 }
+
+/* B2: Warteschlange & Player */
+.row { display: flex; gap: 10px; align-items: center; }
+.row.between { justify-content: space-between; }
+.row.wrap { flex-wrap: wrap; }
+.row input { flex: 1; min-width: 0; }
+.grid.three { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin-bottom: 12px; }
+label.check { flex-direction: row; align-items: center; gap: 10px; color: var(--text); margin: 6px 0; }
+label.check input { width: 18px; height: 18px; }
+textarea { width: 100%; resize: vertical; }
+form.card { display: flex; flex-direction: column; gap: 10px; }
+form.card.row { flex-direction: row; }
+.queue { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.queue li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; background: var(--panel-2); border-radius: 10px; }
+.queue li.played { opacity: 0.75; }
+.queue .pos { width: 24px; text-align: center; color: var(--muted); font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.item strong, .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions { display: flex; gap: 4px; }
+.actions button { padding: 6px 9px; min-width: 36px; }
+button.danger { background: #5a1a2a; border-color: var(--err); }
+a.button, label.button { display: inline-flex; align-items: center; text-decoration: none; padding: 10px 16px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 16px; }
+label.button.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border: none; font-weight: 700; color: var(--text); }
+.pill { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--panel-2); }
+.pill.on { color: var(--ok); }
+.pill.off { color: var(--muted); }
+.volume { flex-direction: row; align-items: center; gap: 10px; color: var(--text); }
+.volume input { padding: 0; }
+
+/* Player-Fenster (Browser/OBS) */
+.player-view { min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center;
+  background: radial-gradient(circle at 30% 20%, #2a1840, var(--bg) 60%); }
+.player-view h1 { font-size: clamp(28px, 6vw, 56px); margin: 6px 0; }
+.player-view .artist { font-size: clamp(18px, 3vw, 28px); margin: 0 0 8px; }
+.big-start { font-size: 24px; padding: 18px 32px; }

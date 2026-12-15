@@ -5,7 +5,7 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 ## Bausteine
 
 - [x] **B1 Grundgerüst** (0.1.0) – Server, Webseite, Einrichtung/Anmeldung, Anbieter-Übersicht, Link-Erkennung
-- [ ] **B2 Warteschlange & Player** – Wunschliste (sortieren, löschen, sperren), Player-Seite im Browser/OBS, eigene MP3s
+- [x] **B2 Warteschlange & Player** (0.2.0) – Wunschliste (sortieren, löschen, sperren), Player-Seite im Browser/OBS, eigene MP3s
 - [ ] **B3 YouTube / YouTube Music** – Suche (API-Schlüssel), Links, Abspielen im Player
 - [ ] **B4 Spotify** – Verbinden (PKCE), Läuft gerade, Warteschlange, Steuerung
 - [ ] **B5 Apple Music** – Developer-Token aus .p8, Anmeldung mit MusicKit, Abspielen im Player, Suche

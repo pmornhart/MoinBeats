@@ -1,6 +1,6 @@
 {
   "name": "@moinbeats/server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,11 @@
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
+    "@fastify/multipart": "^10.1.10",
     "@fastify/static": "^11.0.0",
     "@moinbeats/core": "workspace:*",
-    "fastify": "^5.12.9"
+    "fastify": "^5.12.9",
+    "music-metadata": "^13.5.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

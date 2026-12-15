@@ -1,0 +1,161 @@
+// Klick-Test für MoinBeats: klickt die Webseite wie ein Mensch durch.
+// Erwartet einen frisch gestarteten Server mit SETUP_CODE=TEST-1234.
+// Aufruf: node scripts/klicktest.mjs --url http://localhost:3101 [--shots ordner]
+import { chromium, request } from 'playwright';
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : fallback;
+};
+const URL = arg('url', 'http://localhost:3100');
+const SHOTS = arg('shots', '');
+const PASSWORD = 'klicktest-passwort-1';
+
+/** Stille als WAV (sekunden lang) – zum Hochladen. */
+const wav = (seconds) => {
+  const rate = 8000;
+  const data = rate * 2 * seconds;
+  const b = Buffer.alloc(44 + data);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + data, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(data, 40);
+  return b;
+};
+
+let ok = 0;
+let fail = 0;
+const step = async (name, fn) => {
+  try {
+    await fn();
+    ok += 1;
+    console.log(`✅ ${name}`);
+  } catch (err) {
+    fail += 1;
+    console.log(`❌ ${name}: ${err.message.split('\n')[0]}`);
+  }
+};
+const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+
+await step('Einrichtung mit falschem Code wird abgelehnt', async () => {
+  await page.goto(URL);
+  await page.fill('input[placeholder="ABCD-1234"]', 'FALSCH-00');
+  await page.fill('input[type=password]', PASSWORD);
+  await page.click('button.primary');
+  await page.getByText('Der Einrichtungs-Code stimmt nicht.').waitFor();
+});
+
+await step('Einrichtung klappt', async () => {
+  await page.fill('input[placeholder="ABCD-1234"]', 'test-1234');
+  await page.click('button.primary');
+  await page.locator('.sidebar').waitFor();
+});
+
+await step('Anbieter-Seite zeigt 9 Anbieter', async () => {
+  await page.click('.sidebar >> text=Musik-Anbieter');
+  await page.locator('.provider').nth(8).waitFor();
+  if ((await page.locator('.provider').count()) !== 9) throw new Error('nicht 9 Anbieter');
+});
+
+await step('Musik hochladen', async () => {
+  await page.click('.sidebar >> text=Player');
+  await page.setInputFiles('#library-upload', [
+    { name: 'Erster_Song.wav', mimeType: 'audio/wav', buffer: wav(1) },
+    { name: 'Zweiter Song.wav', mimeType: 'audio/wav', buffer: wav(1) },
+    { name: 'notiz.txt', mimeType: 'text/plain', buffer: Buffer.from('x') },
+  ]);
+  await page.getByText('2 Datei(en) hochgeladen. Nicht übernommen: notiz.txt').waitFor();
+  await page.getByText('Erster Song').waitFor();
+});
+
+await step('Suche in eigener Musik', async () => {
+  await page.fill('#library-search', 'zweit');
+  await page.waitForFunction(() => document.querySelectorAll('.queue li').length === 1);
+  await page.fill('#library-search', '');
+  await page.waitForFunction(() => document.querySelectorAll('.queue li').length === 2);
+});
+
+await step('Songs in die Warteschlange', async () => {
+  await page.locator('.queue li', { hasText: 'Erster Song' }).getByLabel('In die Warteschlange').click();
+  await page.getByText('Erster Song ist in der Warteschlange.').waitFor();
+  await page.locator('.queue li', { hasText: 'Zweiter Song' }).getByLabel('In die Warteschlange').click();
+  await page.getByText('Zweiter Song ist in der Warteschlange.').waitFor();
+});
+
+await step('Doppelter Wunsch wird abgelehnt', async () => {
+  await page.locator('.queue li', { hasText: 'Erster Song' }).getByLabel('In die Warteschlange').click();
+  await page.getByText('Der Song ist schon in der Warteschlange.').waitFor();
+});
+
+await step('Warteschlange sortieren', async () => {
+  await page.click('.sidebar >> text=Song-Wünsche');
+  await page.getByText('Warteschlange (2)').waitFor();
+  await page.locator('.queue li', { hasText: 'Zweiter Song' }).getByLabel('Nach oben').click();
+  await page.waitForFunction(() => document.querySelector('.queue li .item strong')?.textContent === 'Zweiter Song');
+  await shot(page, '02-wuensche');
+});
+
+await step('Wunsch per Suche hinzufügen, Spotify-Link wird erklärt', async () => {
+  await page.fill('#add-text', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC');
+  await page.click('form.card.row button');
+  await page.getByText('Spotify ist noch nicht verbunden.').waitFor();
+});
+
+await step('Regeln speichern', async () => {
+  await page.fill('#rule-maxPerUser', '5');
+  await page.fill('#rule-blocked', 'böse band');
+  await page.click('text=Regeln speichern');
+  await page.getByText('Gespeichert.').waitFor();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#rule-maxPerUser')?.value === '5');
+});
+
+let playerUrl = '';
+await step('Player-Link vorhanden', async () => {
+  await page.click('.sidebar >> text=Player');
+  await page.waitForFunction(() => document.querySelector('#player-url')?.value.includes('/play?key='));
+  playerUrl = await page.inputValue('#player-url');
+});
+
+await step('Player spielt beide Songs nacheinander ab', async () => {
+  const player = await context.newPage();
+  player.on('pageerror', (e) => errors.push(`Player: ${e.message}`));
+  await player.goto(playerUrl);
+  await player.click('text=Player starten');
+  await player.getByText('Zweiter Song').first().waitFor();
+  await page.getByText('● Player verbunden').waitFor({ timeout: 15000 });
+  await player.getByText('Keine Wünsche in der Warteschlange').waitFor({ timeout: 15000 });
+  await shot(player, '02-player-fenster');
+  await player.close();
+});
+
+await step('Verlauf zeigt beide als gespielt', async () => {
+  await page.click('.sidebar >> text=Song-Wünsche');
+  await page.waitForFunction(() => document.querySelectorAll('li.played').length === 2);
+});
+
+await step('Unterseite neu laden bleibt auf der Seite', async () => {
+  await page.goto(`${URL}/wuensche`);
+  await page.getByText('Regeln für Wünsche').waitFor();
+});
+
+await step('Ohne Anmeldung und mit falschem Schlüssel gibt es nichts', async () => {
+  const anon = await request.newContext();
+  const checks = [`${URL}/api/play/start?key=falsch`, `${URL}/api/queue/clear`, `${URL}/api/library`];
+  const codes = await Promise.all(checks.map(async (url) => (await anon.post(url)).status()));
+  await anon.dispose();
+  if (codes.some((c) => c !== 401)) throw new Error(`Status ${codes.join(', ')}`);
+});
+
+await step('Keine Fehler in der Browser-Konsole', async () => {
+  if (errors.length) throw new Error(errors.join(' | '));
+});
+
+await browser.close();
+console.log(`FERTIG ${ok}/${ok + fail}`);
+process.exit(fail ? 1 : 0);

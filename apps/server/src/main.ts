@@ -25,11 +25,12 @@ const version = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
 const db = openDb(join(dataDir, 'moinbeats.db'));
 const setupCode = makeSetupCode(process.env.SETUP_CODE);
 
-const app = await buildApp({
+const { app } = await buildApp({
   db,
   setupCode,
   version,
   webDir: join(ROOT, 'apps/web/dist'),
+  musicDir: join(dataDir, 'music'),
   secureCookies: publicUrl.startsWith('https://'),
 });
 

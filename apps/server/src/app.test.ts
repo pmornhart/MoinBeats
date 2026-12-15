@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp, SESSION_COOKIE } from './app.ts';
 import { openDb } from './db.ts';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const CODE = 'ABCD-1234';
 const PASSWORD = 'geheim-genug-123';
@@ -13,7 +16,8 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_TOO_MANY = 429;
 const LOGIN_ATTEMPTS = 6;
 
-const makeApp = async () => buildApp({ db: openDb(':memory:'), setupCode: CODE, version: '0.0.0-test' });
+const musicDir = mkdtempSync(join(tmpdir(), 'mb-test-'));
+const makeApp = async () => (await buildApp({ db: openDb(':memory:'), setupCode: CODE, version: '0.0.0-test', musicDir })).app;
 
 const cookieOf = (setCookie: string | string[] | undefined): string => {
   const raw = Array.isArray(setCookie) ? setCookie[0] : setCookie;

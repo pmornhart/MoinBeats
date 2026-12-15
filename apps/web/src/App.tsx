@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { api, type Status } from './api.ts';
 import { AuthPage } from './pages/AuthPage.tsx';
 import { Layout, PAGES, type PageId } from './Layout.tsx';
+import { PlayerView } from './pages/PlayerView.tsx';
 
 /*
  * Führender Schrägstrich eines Pfads.
@@ -17,6 +18,13 @@ const pageFromPath = (path: string): PageId => {
 };
 
 export function App(): ReactElement {
+  const params = new URLSearchParams(window.location.search);
+  const key = params.get('key');
+  if (window.location.pathname === '/play' && key) return <PlayerView playerKey={key} />;
+  return <Dashboard />;
+}
+
+function Dashboard(): ReactElement {
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState('');
   const [page, setPage] = useState<PageId>(() => pageFromPath(window.location.pathname));

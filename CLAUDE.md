@@ -7,6 +7,7 @@ Lies zuerst den Projektstand: @STAND.md
 - Arbeitsweise: Bausteine aus `FORTSCHRITT.md` der Reihe nach, pro Durchgang genau EIN Baustein, danach Commit + Push, nicht auf „weiter“ warten.
 - Neue Wünsche von Philip ans ENDE der Liste in `FORTSCHRITT.md`; „dringend“ und Fehlermeldungen von seiner Installation sofort.
 - Ideen nicht sofort bauen, sondern in `IDEEN.md` notieren.
+- Nach jedem Baustein die Fortschrittsseite aktualisieren: https://claude.ai/artifact/2u5sw1KHxmZQXr62d2BgCf
 - Bauprotokoll: `docs/bauprotokoll/NN-name.md` + Zeile in `docs/bauprotokoll/README.md`.
 - Sprache: Oberfläche, Bot-Texte, Doku und Commits auf Deutsch.
 - **Git-Texte:** Jede Commit-Message, jeder PR-/Issue-Text endet mit einer Leerzeile und `Verfasst mit Claude 🤖`. README hat den Hinweis als Fußzeile.

@@ -9,6 +9,33 @@ import { dirname } from 'node:path';
 const MIGRATIONS: readonly string[] = [
   `CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
    CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);`,
+  `CREATE TABLE queue (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     position INTEGER NOT NULL,
+     status TEXT NOT NULL,
+     provider TEXT NOT NULL,
+     track_id TEXT NOT NULL,
+     title TEXT NOT NULL,
+     artist TEXT NOT NULL DEFAULT '',
+     duration_ms INTEGER NOT NULL DEFAULT 0,
+     url TEXT,
+     image TEXT,
+     explicit INTEGER NOT NULL DEFAULT 0,
+     requester TEXT,
+     source TEXT,
+     added_at INTEGER NOT NULL,
+     finished_at INTEGER
+   );
+   CREATE INDEX queue_status ON queue (status, position);
+   CREATE TABLE library (
+     id TEXT PRIMARY KEY,
+     file TEXT NOT NULL,
+     title TEXT NOT NULL,
+     artist TEXT NOT NULL DEFAULT '',
+     duration_ms INTEGER NOT NULL DEFAULT 0,
+     size INTEGER NOT NULL,
+     added_at INTEGER NOT NULL
+   );`,
 ];
 
 export type Db = DatabaseSync;

@@ -4,7 +4,7 @@
 
 **Die Musik-Zentrale für deinen Stream – Song-Wünsche, „Läuft gerade“ und ein KI-DJ.**
 
-![Version](https://img.shields.io/badge/version-0.1.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
+![Version](https://img.shields.io/badge/version-0.2.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
 
 ![Anbieter-Übersicht](docs/bauprotokoll/img/01-anbieter.png)
 
@@ -40,6 +40,7 @@ Proxmox-Einzeiler, Docker und Update-Befehl folgen in Baustein B11.
 ```bash
 pnpm test
 pnpm typecheck
+node scripts/klicktest.mjs --url http://localhost:3100   # frischer Server mit SETUP_CODE=TEST-1234
 ```
 
 ---

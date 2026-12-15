@@ -1,10 +1,15 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
+import multipart from '@fastify/multipart';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PROVIDERS } from '@moinbeats/core';
 import type { Db } from './db.ts';
+import { LibraryService } from './library.ts';
+import { PlayerHub } from './player.ts';
+import { QueueService } from './queue.ts';
+import { musicRoutes } from './routes/music.ts';
 import {
   LoginLimiter,
   MIN_PASSWORD_LENGTH,
@@ -25,6 +30,8 @@ export interface AppOptions {
   readonly version: string;
   /** Ordner mit der gebauten Webseite (apps/web/dist). Fehlt er, gibt es nur die API. */
   readonly webDir?: string;
+  /** Ordner für hochgeladene Musik. */
+  readonly musicDir: string;
   /** Cookie nur über HTTPS senden. */
   readonly secureCookies?: boolean;
 }
@@ -38,6 +45,11 @@ const HTTP_NOT_FOUND = 404;
 const BODY_LIMIT_BYTES = 1_048_576;
 const HTTP_TOO_MANY = 429;
 const MS_PER_SECOND = 1000;
+const MAX_UPLOAD_BYTES = 100 * 1_048_576;
+const MAX_UPLOAD_FILES = 50;
+
+/** Routen, die das Player-/Overlay-Fenster mit dem geheimen Schlüssel statt einer Anmeldung nutzen darf. */
+const KEY_PREFIXES = ['/api/play/', '/api/events', '/media/'];
 
 interface Credentials {
   readonly password?: unknown;
@@ -46,11 +58,24 @@ interface Credentials {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
+export interface MoinBeatsApp {
+  readonly app: FastifyInstance;
+  readonly queue: QueueService;
+  readonly library: LibraryService;
+  readonly player: PlayerHub;
+}
+
+export async function buildApp(options: AppOptions): Promise<MoinBeatsApp> {
   const { db } = options;
   const app = Fastify({ logger: false, trustProxy: true, bodyLimit: BODY_LIMIT_BYTES });
   const limiter = new LoginLimiter();
+  const queue = new QueueService(db);
+  const library = new LibraryService(db, options.musicDir);
+  const player = new PlayerHub(db);
   await app.register(cookie);
+  await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_UPLOAD_FILES } });
+  // Nur für reply.sendFile (Musikdateien); ausgeliefert wird über eigene Routen mit Schlüssel-Prüfung.
+  await app.register(fastifyStatic, { root: options.musicDir, serve: false });
 
   const startSession = (reply: FastifyReply): void => {
     reply.setCookie(SESSION_COOKIE, createSession(db), {
@@ -66,9 +91,15 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   /** Alles unter /api außer den offenen Routen braucht eine Anmeldung. */
   const OPEN_ROUTES = new Set(['/api/health', '/api/status', '/api/setup', '/api/login']);
+  const hasKey = (request: FastifyRequest): boolean => {
+    const key = (request.query as { key?: unknown } | undefined)?.key;
+    return typeof key === 'string' && sameText(key, player.key());
+  };
   app.addHook('onRequest', async (request, reply) => {
     const path = request.url.split('?')[0] ?? '';
-    if (!path.startsWith('/api/') || OPEN_ROUTES.has(path)) return;
+    const protectedPath = path.startsWith('/api/') || path.startsWith('/media/');
+    if (!protectedPath || OPEN_ROUTES.has(path)) return;
+    if (KEY_PREFIXES.some((prefix) => path.startsWith(prefix)) && hasKey(request)) return;
     if (!loggedIn(request)) await reply.code(HTTP_UNAUTHORIZED).send({ error: 'Bitte anmelden.' });
   });
 
@@ -128,15 +159,16 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   app.get('/api/providers', async () => ({ providers: PROVIDERS }));
+  await musicRoutes(app, { queue, library, player });
 
   if (options.webDir && existsSync(join(options.webDir, 'index.html'))) {
     const indexHtml = readFileSync(join(options.webDir, 'index.html'), 'utf8');
-    await app.register(fastifyStatic, { root: options.webDir, wildcard: false });
+    await app.register(fastifyStatic, { root: options.webDir, wildcard: false, decorateReply: false });
     app.setNotFoundHandler(async (request, reply) => {
       if (request.url.startsWith('/api/')) return reply.code(HTTP_NOT_FOUND).send({ error: 'Nicht gefunden.' });
       return reply.type('text/html').send(indexHtml);
     });
   }
 
-  return app;
+  return { app, queue, library, player };
 }

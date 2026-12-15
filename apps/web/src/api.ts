@@ -25,3 +25,12 @@ export interface Status {
   readonly setUp: boolean;
   readonly loggedIn: boolean;
 }
+
+/** Fehler still schlucken (für Hintergrund-Meldungen, bei denen es egal ist, ob sie ankommen). */
+export async function quiet<T>(promise: Promise<T>): Promise<T | undefined> {
+  try {
+    return await promise;
+  } catch {
+    return undefined;
+  }
+}

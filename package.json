@@ -3,12 +3,17 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.6",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "pnpm -r run build",
     "test": "node --test \"packages/*/src/**/*.test.ts\" \"apps/server/src/**/*.test.ts\"",
     "typecheck": "pnpm -r run typecheck",
     "dev": "pnpm --filter @moinbeats/server dev",
     "start": "node apps/server/src/main.ts"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
   }
 }
