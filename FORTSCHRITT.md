@@ -22,3 +22,4 @@ Wunsch von Philip (15.12.2026): eigene Musik-Webseite für den Stream, alle Musi
 Philips bisheriges Tool („MrBoostLive“?) ist noch unbekannt – die Befehle werden abgeglichen, sobald er die Liste schickt.
 
 ## Neue Wünsche (ans Ende anhängen)
+- [x] **Kostenlose NVIDIA-Schlüssel (Wunsch Philip, 17.12.)** (0.12.1) – KI-DJ mit build.nvidia.com; in Moin_Julia 0.78.1 auch für Julia

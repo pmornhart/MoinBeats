@@ -74,6 +74,13 @@ const SONGS_SCHEMA = {
  */
 const JSON_OBJECT = /\{[\s\S]*\}/;
 
+/**
+ * Denk-Abschnitt eines Modells.
+ * Matches: "<think>erst überlegen {x}</think>" · Rejects: "{\"songs\":[]}"
+ * https://regex101.com/?regex=%3Cthink%3E%5B%5Cs%5CS%5D*%3F%3C%5C%2Fthink%3E&flags=g
+ */
+const THINK_BLOCK = /<think>[\s\S]*?<\/think>/g;
+
 /** Songliste aus der KI-Antwort lesen; kaputte Einträge werden weggelassen. */
 export function parseSuggestions(text: string, limit: number): DjSuggestion[] {
   const match = JSON_OBJECT.exec(text);
@@ -182,7 +189,7 @@ export class DjService {
     }
   }
 
-  /** OpenAI-kompatibel: OpenAI, Gemini, Groq, OpenRouter, Ollama, LM Studio … */
+  /** OpenAI-kompatibel: OpenAI, Gemini, Groq, OpenRouter, NVIDIA, Ollama, LM Studio … */
   private async askOpenAi(settings: DjSettings, user: string): Promise<string> {
     if (!settings.baseUrl) throw new ProviderError('Für den KI-DJ fehlt die Adresse des KI-Dienstes.');
     if (!settings.model) throw new ProviderError('Für den KI-DJ fehlt der Modellname.');
@@ -205,11 +212,13 @@ export class DjService {
       throw new ProviderError(`Der KI-Dienst unter ${settings.baseUrl} ist nicht erreichbar.`);
     }
     const HTTP_UNAUTHORIZED = 401;
+    const HTTP_FORBIDDEN = 403;
     const HTTP_RATE_LIMIT = 429;
-    if (response.status === HTTP_UNAUTHORIZED) throw new ProviderError('Der KI-Dienst lehnt den Schlüssel ab.');
+    if (response.status === HTTP_UNAUTHORIZED || response.status === HTTP_FORBIDDEN) throw new ProviderError('Der KI-Dienst lehnt den Schlüssel ab.');
     if (response.status === HTTP_RATE_LIMIT) throw new ProviderError('Der KI-Dienst ist gerade ausgelastet (Limit erreicht).');
     if (!response.ok) throw new ProviderError(`Der KI-Dienst meldet Fehler ${response.status}.`);
     const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    return data.choices?.[0]?.message?.content ?? '';
+    // Denk-Modelle (z. B. bei NVIDIA) schreiben ihre Überlegungen in <think>…</think> – die gehören nicht zur Songliste
+    return (data.choices?.[0]?.message?.content ?? '').replace(THINK_BLOCK, '');
   }
 }

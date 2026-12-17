@@ -14,12 +14,14 @@ interface DjResult {
   readonly failed: readonly string[];
 }
 
+/** Name, Adresse und ein Startmodell (leer = Modell bleibt, wie es ist). */
 const PRESETS = [
-  ['OpenAI', 'https://api.openai.com/v1'],
-  ['Google Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai'],
-  ['Groq', 'https://api.groq.com/openai/v1'],
-  ['OpenRouter', 'https://openrouter.ai/api/v1'],
-  ['Ollama (lokal)', 'http://127.0.0.1:11434/v1'],
+  ['NVIDIA (kostenlos)', 'https://integrate.api.nvidia.com/v1', 'moonshotai/kimi-k3.1-pro'],
+  ['OpenAI', 'https://api.openai.com/v1', ''],
+  ['Google Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', ''],
+  ['Groq', 'https://api.groq.com/openai/v1', ''],
+  ['OpenRouter', 'https://openrouter.ai/api/v1', ''],
+  ['Ollama (lokal)', 'http://127.0.0.1:11434/v1', ''],
 ] as const;
 
 const IDEAS = ['was Ruhiges zum Chillen', '90er Eurodance', 'Deutschrap für Bossfights', 'Lo-Fi zum Arbeiten', 'Songs wie Daft Punk'];
@@ -117,7 +119,7 @@ export function DjPage(): ReactElement {
             KI-Anbieter
             <select id="dj-provider" value={settings.provider} onChange={(event) => setSettings({ ...settings, provider: event.target.value as DjSettings['provider'], model: '' })}>
               <option value="claude">Claude (Anthropic)</option>
-              <option value="openai">OpenAI-kompatibel (OpenAI, Gemini, Groq, OpenRouter, Ollama …)</option>
+              <option value="openai">OpenAI-kompatibel (NVIDIA kostenlos, OpenAI, Gemini, Groq, OpenRouter, Ollama …)</option>
             </select>
           </label>
           {settings.provider === 'openai' && (
@@ -127,8 +129,8 @@ export function DjPage(): ReactElement {
                 <input id="dj-baseUrl" value={settings.baseUrl} onChange={(event) => setSettings({ ...settings, baseUrl: event.target.value })} placeholder="https://…/v1" />
               </label>
               <div className="row wrap small">
-                {PRESETS.map(([name, url]) => (
-                  <button key={name} type="button" className="ghost" onClick={() => setSettings({ ...settings, baseUrl: url })}>
+                {PRESETS.map(([name, url, model]) => (
+                  <button key={name} type="button" className="ghost" onClick={() => setSettings({ ...settings, baseUrl: url, model: model || settings.model })}>
                     {name}
                   </button>
                 ))}
@@ -157,7 +159,7 @@ export function DjPage(): ReactElement {
           </button>
         </form>
         <p className="muted small">
-          Claude: Schlüssel auf <a href="https://console.anthropic.com" target="_blank" rel="noreferrer">console.anthropic.com</a> anlegen (kostet pro Anfrage ein paar Cent-Bruchteile). Kostenlos: Ollama auf deinem PC oder die Gratis-Stufen von Gemini, Groq oder OpenRouter.
+          Claude: Schlüssel auf <a href="https://console.anthropic.com" target="_blank" rel="noreferrer">console.anthropic.com</a> anlegen (kostet pro Anfrage ein paar Cent-Bruchteile). Kostenlos: einen NVIDIA-Schlüssel auf <a href="https://build.nvidia.com/settings/api-keys" target="_blank" rel="noreferrer">build.nvidia.com</a> holen (Anmeldung mit Handynummer, beginnt mit „nvapi-“), Knopf „NVIDIA (kostenlos)“ drücken und den Schlüssel eintragen. Oder Ollama auf deinem PC bzw. die Gratis-Stufen von Gemini, Groq oder OpenRouter.
         </p>
         {message && <p className="ok">{message}</p>}
       </section>

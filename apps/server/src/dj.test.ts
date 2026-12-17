@@ -9,6 +9,7 @@ import { DjService, parseSuggestions } from './dj.ts';
 
 const HTTP_OK = 200;
 const HTTP_UNAUTHORIZED = 401;
+const HTTP_FORBIDDEN = 403;
 const THREE = 3;
 
 const song = (text: string): Track => ({ provider: 'deezer', trackId: text, title: text, artist: 'Band', durationMs: 1000 });
@@ -46,6 +47,22 @@ test('OpenAI-kompatibel (z. B. Ollama): Anfrage, Songs in die Warteschlange, Nic
   assert.equal(result.added.length, 2);
   assert.match(result.failed[0] ?? '', /Gibtsnicht – X \(Nichts gefunden/);
   assert.equal(queue.list()[0]?.requestedBy?.source, 'dj');
+});
+
+test('NVIDIA (kostenlos): Schlüssel als Bearer, <think> wird ignoriert, 403 heißt falscher Schlüssel', async () => {
+  const calls: Array<{ url: string; body: Record<string, unknown>; headers: Record<string, string> }> = [];
+  const db = openDb(':memory:');
+  const queue = new QueueService(db);
+  const thinking = `<think>Vielleicht {"songs":[{"title":"Falsch"}]}? Nein.</think>${JSON.stringify(SONGS)}`;
+  const dj = new DjService(db, queue, providers, fakeAi(calls, { choices: [{ message: { content: thinking } }] }));
+  dj.save({ provider: 'openai', baseUrl: 'https://integrate.api.nvidia.com/v1', model: 'moonshotai/kimi-k3.1-pro', apiKey: 'nvapi-test' });
+  const result = await dj.play('90er Eurodance', THREE, 'KI-DJ');
+  assert.equal(calls[0]?.url, 'https://integrate.api.nvidia.com/v1/chat/completions');
+  assert.equal(calls[0]?.headers.authorization, 'Bearer nvapi-test');
+  assert.equal(result.added.length, 2);
+  const denied = new DjService(db, queue, providers, fakeAi([], { status: 403 }, HTTP_FORBIDDEN));
+  denied.save({ provider: 'openai', baseUrl: 'https://integrate.api.nvidia.com/v1', model: 'moonshotai/kimi-k3.1-pro', apiKey: 'nvapi-falsch' });
+  await assert.rejects(denied.play('egal', THREE, 'KI-DJ'), /lehnt den Schlüssel ab/);
 });
 
 test('Claude: offizielles SDK, Standardmodell, Schlüssel bleibt geheim, Fehler verständlich', async () => {

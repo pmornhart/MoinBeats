@@ -4,7 +4,7 @@
 
 **Die Musik-Zentrale für deinen Stream – Song-Wünsche, „Läuft gerade“ und ein KI-DJ.**
 
-![Version](https://img.shields.io/badge/version-0.12.0-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
+![Version](https://img.shields.io/badge/version-0.12.1-ff4fa3) ![Node](https://img.shields.io/badge/node-24-7c5cff) ![Plattform](https://img.shields.io/badge/läuft_auf-Proxmox%20·%20Docker%20·%20Windows-3ddc97)
 
 ![Anbieter-Übersicht](docs/bauprotokoll/img/01-anbieter.png)
 
@@ -15,7 +15,7 @@
 - 🎵 **Alle großen Musik-Anbieter:** Spotify, Apple Music, YouTube / YouTube Music, SoundCloud, Deezer, TIDAL, Amazon Music*, jeder Player am PC* und eigene MP3s
 - 🙋 **Song-Wünsche aus dem Chat** (Twitch & Kick): `!sr`, `!song`, `!queue`, `!wrongsong`, `!skip`, `!voteskip` …
 - ▶️ **Player** im Browser oder als OBS-Quelle
-- 🤖 **KI-DJ:** „spiel was Ruhiges“ – Julia sucht passende Songs aus
+- 🤖 **KI-DJ:** „spiel was Ruhiges“ – Julia sucht passende Songs aus (auch kostenlos mit einem NVIDIA-Schlüssel)
 - 🖼️ **Overlays** für OBS: „Läuft gerade“ (mit Cover und Fortschritt), „Als Nächstes“ und Wunsch-Hinweis – 4 Stile, eigene Farbe
 - 🤝 **Anbindung an [Moin_Julia](https://github.com/pmornhart/Moin_Julia):** Läuft Julia schon in deinem Chat, reicht sie die Musik-Befehle an MoinBeats weiter – kein zweiter Bot nötig
 - 📦 **Ein Befehl zum Installieren** auf Proxmox (oder Docker), Update per Knopf mit Sicherung

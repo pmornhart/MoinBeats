@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.12.1 – 17.12.2026
+- Neu: **KI-DJ kostenlos mit NVIDIA.** Schlüssel auf build.nvidia.com holen (beginnt mit „nvapi-“), im KI-DJ „OpenAI-kompatibel“ wählen, Knopf „NVIDIA (kostenlos)“ drücken (setzt Adresse und Modell), Schlüssel eintragen, fertig.
+- Besser: Antworten von Denk-Modellen (`<think>…</think>`) werden richtig gelesen; ein abgelehnter Schlüssel (403) wird als „lehnt den Schlüssel ab“ gemeldet.
+
 ## 0.12.0 – 15.12.2026
 - Neu: **Anbindung an Moin_Julia** (Seite „Chat & Befehle“ → „Über Moin_Julia“). Einschalten, Adresse und Schlüssel in Moin_Julia eintragen (Chatbot → Spotify → MoinBeats) – dann reicht Julia die Musik-Befehle aus dem Twitch-/Kick-Chat an MoinBeats weiter und schreibt die Antwort in den Chat. Ein eigener Bot in MoinBeats ist dann nicht nötig.
 - Der Schlüssel ist geheim (versteckt, kopieren, neu erzeugen mit Nachfrage); ohne gültigen Schlüssel kommt niemand rein.
